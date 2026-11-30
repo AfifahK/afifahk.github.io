@@ -512,6 +512,15 @@ nav .container {
 @media (max-width: 540px) {
   .hero .hero-eyebrow { letter-spacing: 0.18em; font-size: 0.68rem; }
 }
+/* Phones: name and eyebrow line up on the left with the rest of the page, the
+   eyebrow fits on one line, and a shorter photo leaves room for the bio. */
+@media (max-width: 599px) {
+  .hero .hero-grid { align-items: stretch; }
+  .hero h1 { text-align: left; }
+  .hero .hero-eyebrow { display: block; font-size: 0.6rem; letter-spacing: 0.06em; }
+  .hero .hero-eyebrow::before { display: none; }
+  .hero .hero-photo { aspect-ratio: 3 / 2; }
+}
 
 
 /* Footer always starts just below the window, so it only shows once you scroll,
@@ -764,6 +773,31 @@ section.page-first { padding-top: 7rem; }
 }
 #publications #area-bar .chip-bar { margin-bottom: 0; gap: 0.4rem; }
 #publications #area-bar .chip { font-size: 0.7rem; padding: 0.38rem 0.75rem; }
+#publications #area-bar .chip-scroll { display: contents; }   /* only a real box on phones, see below */
+/* Phones: full-width switch, and each filter group is one sideways-scrolling row */
+@media (max-width: 599px) {
+  #publications .view-toggle { display: flex; width: 100%; }
+  #publications .view-btn { flex: 1 1 0; justify-content: center; }
+  #publications #area-bar { display: block; margin-bottom: 1rem; }
+  #publications #area-bar .chip-bar { flex-wrap: nowrap; gap: 0; margin-bottom: 0.45rem; }
+  #publications #area-bar .chip-bar:last-child { margin-bottom: 0; }
+  #publications #area-bar .chip-label { flex: none; margin-right: 0.5rem; }
+  /* The row runs to the right edge of the screen (the container has 1.5rem of
+     padding there), so a cut-off chip shows there is more to scroll to. */
+  #publications #area-bar .chip-scroll {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 0.4rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    margin: -3px -1.5rem -3px 0;
+    padding: 3px 1.5rem 3px 0;      /* 3px so the focus ring is not clipped */
+  }
+  #publications #area-bar .chip-scroll::-webkit-scrollbar { display: none; }
+  #publications #area-bar .chip { flex: none; white-space: nowrap; font-size: 0.72rem; padding: 0.3rem 0.7rem; }
+}
 
 /* One row per paper: year | title + venue/authors | status pill */
 #publications .pub {
@@ -2812,18 +2846,24 @@ a.contact-value:hover {
     <div id="area-bar" class="chip-group" role="group" aria-label="Filter research">
       <div class="chip-bar" data-row="area">
         <span class="chip-label">Area:</span>
-        <button class="chip" data-value="all" aria-pressed="true">All</button>
-        <button class="chip" data-value="eval" aria-pressed="false">AI Evaluation</button>
-        <button class="chip" data-value="hri" aria-pressed="false">Human-AI &amp; Human-Robot Interaction</button>
-        <button class="chip" data-value="gov" aria-pressed="false">AI Governance</button>
-        <button class="chip" data-value="design" aria-pressed="false">Design</button>
+        <!-- chip-scroll: on phones the chips scroll sideways while the label stays put -->
+        <div class="chip-scroll">
+          <button class="chip" data-value="all" aria-pressed="true">All</button>
+          <button class="chip" data-value="eval" aria-pressed="false">AI Evaluation</button>
+          <button class="chip" data-value="hri" aria-pressed="false">Human-AI &amp; Human-Robot Interaction</button>
+          <button class="chip" data-value="gov" aria-pressed="false">AI Governance</button>
+          <button class="chip" data-value="design" aria-pressed="false">Design</button>
+        </div>
       </div>
       <div class="chip-bar" data-row="status">
         <span class="chip-label">Status:</span>
-        <button class="chip" data-value="all" aria-pressed="true">All</button>
-        <button class="chip" data-value="review" aria-pressed="false">Under Review</button>
-        <button class="chip" data-value="peer" aria-pressed="false">Peer-Reviewed</button>
-        <button class="chip" data-value="preprint" aria-pressed="false">Preprint</button>
+        <!-- chip-scroll: on phones the chips scroll sideways while the label stays put -->
+        <div class="chip-scroll">
+          <button class="chip" data-value="all" aria-pressed="true">All</button>
+          <button class="chip" data-value="review" aria-pressed="false">Under Review</button>
+          <button class="chip" data-value="peer" aria-pressed="false">Peer-Reviewed</button>
+          <button class="chip" data-value="preprint" aria-pressed="false">Preprint</button>
+        </div>
       </div>
     </div>
     <!-- One row per paper.
