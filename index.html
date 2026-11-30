@@ -8,6 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,300;1,9..144,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<!-- Caveat: handwritten "side quest" label on the education page only -->
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
 <style>
 /* ==========================================================================
@@ -103,8 +105,12 @@ img { max-width: 100%; display: block; }
   position: relative;
   z-index: 2;
 }
+/* Page content sits in a narrower column than the nav, hero and footer */
+section:not(.contact) .container { max-width: 960px; }
 
-.alt-bg { background: var(--cream-deep); }
+/* Every section now uses the pale page background. To bring back the darker
+   alternating bands, set this to: background: var(--cream-deep); */
+.alt-bg { background: none; }
 
 
 /* ==========================================================================
@@ -163,6 +169,9 @@ nav .container {
 }
 .nav-links a:hover { color: var(--cream); }
 .nav-links a:hover::after { width: 100%; }
+/* Current page: same underline as hover, kept on */
+.nav-links a.active { color: var(--cream); }
+.nav-links a.active::after { width: 100%; }
 
 .nav-resume {
   background: var(--cream);
@@ -217,7 +226,6 @@ nav .container {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  min-height: 100vh;
 }
 
 .hero-grid {
@@ -226,7 +234,7 @@ nav .container {
   gap: 4rem;
   align-items: end;
   width: 100%;
-  margin-bottom: 3.5rem;
+  margin-bottom: 1.5rem;
 }
 
 /* --- LEFT: editorial content --- */
@@ -304,7 +312,7 @@ nav .container {
 
 .hero-tagline {
   font-family: var(--serif);
-  font-size: 1.05rem;
+  font-size: 1rem;
   line-height: 1.5;
   font-weight: 300;
   color: var(--ink-soft);
@@ -351,7 +359,7 @@ nav .container {
 
 /* --- RIGHT RAIL: currently snapshot only (no border, no extra contact) --- */
 .hero-rail {
-  padding-bottom: 3rem;
+  padding-bottom: 1.7rem; /* = .hero-main bottom padding + last tagline margin, so the rail ends level with the intro text */
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
@@ -388,6 +396,17 @@ nav .container {
   display: flex;
   gap: 0.55rem;
 }
+.hero-location {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: -0.9rem; /* pulls back most of the rail's 1.5rem gap */
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+}
+.hero-location svg { color: var(--forest); flex-shrink: 0; }
 .socials a {
   width: 32px;
   height: 32px;
@@ -609,6 +628,7 @@ a.aff-card { text-decoration: none; color: inherit; }
 
 /* --- HERO SCROLL --- */
 .hero-scroll {
+  display: none !important; /* each nav item is its own page now, nothing below to scroll to */
   position: absolute;
   bottom: 1.2rem; left: 50%;
   transform: translateX(-50%);
@@ -655,18 +675,20 @@ a.aff-card { text-decoration: none; color: inherit; }
    4. SECTION SCAFFOLD (shared)
    ========================================================================== */
 section {
-  padding: 6rem 0;
+  padding: 4.5rem 0;
   position: relative;
 }
+/* Pages: the router hides every section that is not on the current page.
+   !important because .hero and others set their own display. */
+.hero[hidden], section[hidden] { display: none !important; }
+/* First section on a page clears the fixed nav */
+section.page-first { padding-top: 7rem; }
 
 .section-head {
-  display: grid;
-  grid-template-columns: 1fr 2fr;
-  gap: 3rem;
-  margin-bottom: 4rem;
-  align-items: baseline;
+  margin-bottom: 2rem;
 }
 .section-num {
+  display: none; /* "§ 05 / Research" labels: hidden, the nav tab already says where you are */
   font-family: var(--mono);
   font-size: 0.78rem;
   color: var(--gold);
@@ -677,8 +699,8 @@ section {
 .section-title {
   font-family: var(--serif);
   font-weight: 400;
-  font-size: clamp(2rem, 4.5vw, 3.4rem);
-  line-height: 1.05;
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  line-height: 1.15;
   letter-spacing: -0.02em;
   color: var(--ink);
 }
@@ -701,8 +723,9 @@ section {
 .sub-head em { font-style: italic; color: var(--forest); }
 
 @media (max-width: 720px) {
-  .section-head { grid-template-columns: 1fr; gap: 1rem; margin-bottom: 2.5rem; }
-  section { padding: 4rem 0; }
+  .section-head { margin-bottom: 1.5rem; }
+  section { padding: 3.5rem 0; }
+  section.page-first { padding-top: 6rem; }
 }
 
 
@@ -988,6 +1011,56 @@ section {
 @media (max-width: 720px) {
   .exp-grid { grid-template-columns: 1fr; }
 }
+
+/* Experience as a timeline: dates down the left, a rule with a dot per role,
+   details on the right. Scoped to #experience so the education cards keep
+   their card look. Delete this block to go back to the two-column cards. */
+#experience .exp-grid {
+  display: block;
+  position: relative;
+}
+#experience .exp-grid::before {
+  content: '';
+  position: absolute;
+  left: 12rem; top: 0.4rem; bottom: 0;
+  width: 1px;
+  background: var(--rule);
+}
+#experience .exp-card {
+  display: grid;
+  grid-template-columns: 10.5rem 1fr;
+  column-gap: 3rem;
+  background: none;
+  border: none;
+  border-radius: 0;
+  padding: 0 0 2.4rem;
+}
+#experience .exp-card:last-child { padding-bottom: 0; }
+#experience .exp-card:hover { transform: none; box-shadow: none; }
+#experience .exp-card::before {
+  top: 0.3rem; left: calc(12rem - 4px);
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  background: var(--forest);
+  box-shadow: 0 0 0 4px var(--cream-dark, transparent);
+}
+#experience .exp-card > * { grid-column: 2; }
+#experience .exp-card > .exp-date {
+  grid-column: 1;
+  grid-row: 1 / span 4;
+  text-align: right;
+  white-space: nowrap;
+  margin: 0;
+  padding-top: 0.05rem;
+}
+#experience .exp-role { margin-top: 0; }
+#experience .exp-desc { margin-top: 0.5rem; max-width: 42rem; }
+@media (max-width: 720px) {
+  #experience .exp-grid::before { left: 4px; }
+  #experience .exp-card { display: block; padding-left: 1.6rem; }
+  #experience .exp-card::before { left: 0; }
+  #experience .exp-card > .exp-date { text-align: left; margin-bottom: 0.6rem; }
+}
 /* Chip filters (experience role toggle, research areas) */
 .chip-bar {
   display: flex;
@@ -996,6 +1069,8 @@ section {
   gap: 0.5rem;
   margin-bottom: 1.8rem;
 }
+/* Experience lens: label on its own line, all chips together on the next */
+#role-bar .chip-label { flex-basis: 100%; margin-right: 0; margin-bottom: 0.2rem; }
 .chip-label {
   font-family: var(--mono);
   font-size: 0.7rem;
@@ -1024,7 +1099,7 @@ section {
 }
 .chip:focus-visible { outline: 2px solid var(--forest); outline-offset: 2px; }
 #experience .exp-card[hidden] { display: none; }
-#role-bar { margin-bottom: 0.8rem; }
+#role-bar { margin-bottom: 2.2rem; }
 .chip-group { margin-bottom: 1.8rem; }
 .chip-group .chip-bar { margin-bottom: 0.8rem; }
 .chip-group .chip-bar:last-child { margin-bottom: 0; }
@@ -1032,40 +1107,175 @@ section {
 @media (prefers-reduced-motion: reduce) {
   .chip { transition: none; }
 }
-.edu-grid {
+/* ==========================================================================
+   EDUCATION PAGE
+   Everything here is scoped to #education, so no other section is affected.
+   ========================================================================== */
+#education {
+  --edu-hand: 'Caveat', 'Bradley Hand', cursive;
+  --edu-gold-bg:  #f0dcae;   /* soft gold, badge + tag fill */
+  --edu-gold-ink: #5c3d0a;   /* dark brown on soft gold: 7.3:1 */
+  --edu-green-bg: #dce6d2;   /* soft green badge fill */
+  --edu-green-ink: var(--forest-deep);   /* on soft green: 9.7:1 */
+  --edu-pale-gold: #fbf1d6;  /* side quest tag fill */
+}
+#education .container { max-width: 1180px; }
+/* --- One row per school: photo block (55%) + text block (45%) --- */
+#education .edu-rows {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.5rem;
+  row-gap: 5rem;
 }
-.edu-grid .exp-card {
+#education .edu-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-  gap: 2.5rem;
-  align-items: start;
+  grid-template-columns: 55fr 45fr;
+  column-gap: 3rem;
+  align-items: center;
 }
-.edu-grid .exp-card > div:first-child { align-self: center; }
-.edu-grid .exp-card:hover {
-  transform: none;
-  border-color: var(--rule);
-  box-shadow: none;
+#education .edu-row-flip { grid-template-columns: 45fr 55fr; }
+#education .edu-row-flip .edu-photos { order: 2; }
+
+/* --- Photo block: always 3:2, so every row matches. Main photo ~60%,
+       second ~40%. The main photo sits on the outer edge of the page. --- */
+#education .edu-photos {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 12px;
+  aspect-ratio: 3 / 2;
+  min-width: 0;
 }
-.edu-grid .exp-date { margin-bottom: 0; }
-.edu-grid .exp-role {
-  text-transform: none;
+#education .edu-row-flip .edu-photos { grid-template-columns: 2fr 3fr; }
+/* Add edu-photos-even to a photo block to give both photos the same width */
+#education .edu-row .edu-photos.edu-photos-even { grid-template-columns: 1fr 1fr; }
+/* edu-photos-55-45: main photo 55%, second photo 45% (second sits on the left
+   in a flipped row, so the columns are written 45 then 55 there) */
+#education .edu-row .edu-photos.edu-photos-55-45 { grid-template-columns: 55fr 45fr; }
+#education .edu-row-flip .edu-photos.edu-photos-55-45 { grid-template-columns: 45fr 55fr; }
+#education .edu-row-flip .edu-photo-main { order: 2; }
+#education .edu-photos img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+  border-radius: 12px;
+  cursor: zoom-in;
+}
+#education .edu-photos img[hidden] { display: none; }
+/* Second photo: nudged down and tilted so the pair looks loosely arranged */
+#education .edu-photo-second {
+  box-shadow: 0 8px 22px rgba(28, 42, 31, 0.16);
+  transform: translateY(20px) rotate(1.5deg);
+  transition: transform 0.25s ease;
+}
+#education .edu-photo-second:hover { transform: translateY(14px) rotate(0deg); }
+/* Main photo and the Rome thumbnail move on hover too, so every photo responds */
+#education .edu-photo-main,
+#education .sq-photo img { transition: transform 0.25s ease; }
+#education .edu-photo-main:hover { transform: translateY(-6px) rotate(-1deg); }
+#education .sq-photo img:hover { transform: translateY(-3px) rotate(-2deg); }
+@media (prefers-reduced-motion: reduce) {
+  #education .edu-photo-second,
+  #education .edu-photo-main,
+  #education .sq-photo img { transition: none; }
+}
+
+/* --- Text block --- */
+#education .edu-text { max-width: 30rem; min-width: 0; }
+#education .edu-year {
+  font-family: var(--edu-hand);
+  font-size: 1.6rem;
+  line-height: 1;
+  color: var(--gold);
+  margin-bottom: 0.35rem;
+}
+
+@media (max-width: 800px) {
+  /* stack: photos first, then text; no alternating */
+  #education .edu-rows { row-gap: 3.5rem; }
+  #education .edu-row,
+  #education .edu-row-flip { grid-template-columns: minmax(0, 1fr); row-gap: 2.4rem; }
+  #education .edu-row-flip .edu-photos { order: 0; grid-template-columns: 3fr 2fr; }
+  #education .edu-row-flip .edu-photo-main { order: 0; }
+  #education .edu-row-flip .edu-photos.edu-photos-55-45 { grid-template-columns: 55fr 45fr; }
+  #education .edu-text { max-width: none; }
+}
+
+/* --- Text styles --- */
+#education .exp-org { font-size: 1.3rem; margin-bottom: 0.45rem; }
+#education .exp-org .sub { font-family: var(--serif); font-style: italic; }
+#education .exp-date { margin-bottom: 0.9rem; }
+#education .edu-degree {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.08rem;
+  line-height: 1.35;
+  color: var(--forest);
+  margin-bottom: 0.8rem;
+}
+#education .edu-badges {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 0.9rem;
+}
+#education .edu-badges li {
+  font-size: 0.74rem;
+  font-weight: 500;
   letter-spacing: 0.02em;
-  font-size: 0.82rem;
-  line-height: 1.5;
+  line-height: 1;
+  padding: 0.4rem 0.7rem;
+  border-radius: 999px;
+  background: var(--edu-green-bg);
+  color: var(--edu-green-ink);
 }
-.edu-grid .exp-role { margin-top: 0.3rem; }
-.edu-note {
-  font-size: 0.86rem;
-  line-height: 1.55;
-  color: var(--ink-muted);
-  margin-top: 0.8rem;
+#education .edu-badges li.gold {
+  background: var(--edu-gold-bg);
+  color: var(--edu-gold-ink);
+  transform: rotate(-3deg);
 }
-@media (max-width: 720px) {
-  .edu-grid .exp-card { grid-template-columns: 1fr; gap: 0; }
+#education .edu-body {
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
 }
+#education .edu-body + .edu-body { margin-top: 0.5rem; }
+
+/* --- "side quest" tag (UW study abroad) --- */
+#education .side-quest {
+  margin-top: 1rem;
+  padding: 0.55rem 0.8rem 0.65rem;
+  border: 1.5px dashed var(--gold);
+  border-radius: 8px;
+  background: var(--edu-pale-gold);
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+  transform: rotate(-1deg);
+}
+#education .side-quest {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+#education .sq-photo { flex-shrink: 0; line-height: 0; }
+#education .sq-photo[hidden] { display: none; }
+#education .sq-photo img {
+  width: 4.4rem;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: 6px;
+  cursor: zoom-in;
+}
+#education .side-quest .sq-label {
+  display: block;
+  font-family: var(--edu-hand);
+  font-size: 1.25rem;
+  line-height: 1;
+  color: var(--edu-gold-ink);
+  margin-bottom: 0.15rem;
+}
+
 
 
 /* ==========================================================================
@@ -1387,7 +1597,7 @@ section {
   line-height: 1.6;
   color: var(--ink-soft);
   max-width: 100%;
-  margin-bottom: 3rem;
+  margin-bottom: 1.4rem;
   font-style: italic;
   font-weight: 300;
 }
@@ -1694,8 +1904,7 @@ body.lightbox-open nav { display: none; }
 .contact {
   background: var(--ink);
   color: var(--cream);
-  padding: 6rem 0 4rem;
-  margin-top: 4rem;
+  padding: 1.75rem 0;
   position: relative;
 }
 .contact::before {
@@ -1774,8 +1983,6 @@ a.contact-value:hover {
 }
 .contact-value:hover { color: var(--gold-soft); }
 .contact-foot {
-  border-top: 1px solid rgba(244, 238, 221, 0.15);
-  padding-top: 1.5rem;
   display: flex;
   justify-content: space-between;
   flex-wrap: wrap;
@@ -1783,6 +1990,41 @@ a.contact-value:hover {
   font-size: 0.78rem;
   color: rgba(244, 238, 221, 0.5);
   letter-spacing: 0.05em;
+}
+
+
+/* ==========================================================================
+   SPLIT PAGE: two sections side by side, each list scrolling on its own
+   (used for talks + teaching)
+   ========================================================================== */
+.split-page {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3.5rem;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 2.5rem;
+}
+.split-page > section { padding: 7rem 0 3rem; }
+.split-page > section > .container { max-width: none; padding: 0; }
+.split-page .teach-list,
+.split-page #teaching .teach-list {
+  max-height: calc(100vh - 19.5rem);
+  min-height: 16rem;
+  overflow-y: auto;
+  padding-right: 1rem;
+}
+/* Half-width columns: stack each entry (name, detail, date) */
+.split-page .teach-item,
+.split-page #teaching .teach-item { grid-template-columns: 1fr; gap: 0.5rem; }
+.split-page .teach-when { text-align: left; }
+.split-page .teach-photos { grid-column: 1; margin-top: 0; }
+@media (max-width: 900px) {
+  .split-page { grid-template-columns: 1fr; gap: 0; padding: 0 1.5rem; }
+  .split-page > section { padding: 3.5rem 0; }
+  .split-page > section.page-first { padding-top: 6rem; }
+  .split-page .teach-list,
+  .split-page #teaching .teach-list { max-height: none; min-height: 0; overflow-y: visible; padding-right: 0; }
 }
 
 
@@ -1821,11 +2063,9 @@ a.contact-value:hover {
       <li><a href="#news">news</a></li>
       <li><a href="#education">education</a></li>
       <li><a href="#experience">experience</a></li>
-      <li><a href="#publications">research</a></li>
-      <li><a href="#projects">projects</a></li>
-      <li><a href="#talks">talks</a></li>
-      <li><a href="#teaching">teaching</a></li>
-      <li><a href="#skills">skills</a></li>
+      <li><a href="#research">research</a></li>
+      <li><a href="#talks">talks &amp; teaching</a></li>
+      <!-- <li><a href="#skills">skills</a></li> -->
       <li><a href="#personal">personal</a></li>
       <li><a href="assets/resume.pdf" target="_blank" class="nav-resume">cv</a></li>
     </ul>
@@ -1858,10 +2098,9 @@ a.contact-value:hover {
         <p class="hero-tagline">
           Before that I studied computer science on a pre-law track at UW, built assistive robots, taught hundreds of first-time programmers, and shipped software that reaches 80 million students. All my work connects back to the same idea: how can you ensure an AI or robotics system works for the people who end up living with it?
         </p>
-        <div class="hero-cta">
-          <a href="assets/resume.pdf" target="_blank" class="btn btn-primary">View my work</a>
-          <a href="mailto:ak2687@cam.ac.uk" class="btn btn-ghost">Get in touch</a>
-        </div>
+        <p class="hero-tagline">
+          I am always down to chat about my work, interests, potential collaborations, or to grab a coffee&nbsp;:)
+        </p>
       </div>
 
       <!-- RIGHT: currently snapshot only -->
@@ -1891,6 +2130,10 @@ a.contact-value:hover {
             <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
           </a>
         </div>
+        <div class="hero-location">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>
+          <span>San Francisco</span>
+        </div>
       </aside>
 
     </div>
@@ -1899,28 +2142,28 @@ a.contact-value:hover {
     <div id="affiliations" class="affiliation-cards">
       <a href="https://liftlab.stanford.edu/" target="_blank" rel="noopener" class="aff-card aff-card-prev">
         <span class="aff-prev-label">Currently</span>
-        <img src="assets/logos/stanford.png" alt="Stanford University" style="max-width:65%;" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+        <img loading="lazy" src="assets/logos/stanford.png" alt="Stanford University" style="max-width:65%;" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
         <div class="aff-card-fallback" style="display:none;"><em>Stanford</em></div>
         <span class="aff-prev-detail">Visiting Researcher, Legal Innovation through Frontier Technology Lab</span>
       </a>
       <a href="https://www.chia.cam.ac.uk" target="_blank" rel="noopener" class="aff-card aff-card-prev">
         <span class="aff-prev-label">Masters</span>
-        <img src="assets/logos/cambridge.png" alt="University of Cambridge" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+        <img loading="lazy" src="assets/logos/cambridge.png" alt="University of Cambridge" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
         <div class="aff-card-fallback" style="display:none;">University of <em>Cambridge</em></div>
         <span class="aff-prev-detail">Centre for Human-Inspired AI; MPhil with Distinction</span>
       </a>
       <a href="https://www.cs.washington.edu" target="_blank" rel="noopener" class="aff-card aff-card-prev">
         <span class="aff-prev-label">Bachelors</span>
-        <img src="assets/logos/uw.png" alt="University of Washington" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+        <img loading="lazy" src="assets/logos/uw.png" alt="University of Washington" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
         <div class="aff-card-fallback" style="display:none;">UW · <em>Allen School</em></div>
         <span class="aff-prev-detail">Minor in Law Societies &amp; Justice; 1 year early</span>
       </a>
       <div class="aff-card aff-card-prev">
         <span class="aff-prev-label">Previously</span>
         <div class="aff-prev-logos">
-          <a href="https://hello-robot.com" target="_blank" rel="noopener" data-tip="Robotics Intern (UX + HRI)"><img src="assets/logos/hellorobot.jpeg" alt="Hello Robot" onerror="this.alt='Hello Robot'; this.style.opacity='0'; this.parentElement.insertAdjacentHTML('afterbegin','<span>Hello Robot</span>');"></a>
-          <a href="https://code.org" target="_blank" rel="noopener" data-tip="Software Engineering Intern"><img src="assets/logos/code.org.png" alt="Code.org" onerror="this.alt='Code.org'; this.style.opacity='0'; this.parentElement.insertAdjacentHTML('afterbegin','<span>Code.org</span>');"></a>
-          <a href="https://fiveable.me" target="_blank" rel="noopener" data-tip="Operations & Product Intern"><img src="assets/logos/fiveable.png" alt="Fiveable" onerror="this.alt='Fiveable'; this.style.opacity='0'; this.parentElement.insertAdjacentHTML('afterbegin','<span>Fiveable</span>');"></a>
+          <a href="https://hello-robot.com" target="_blank" rel="noopener" data-tip="Robotics Intern (UX + HRI)"><img loading="lazy" src="assets/logos/hellorobot.jpeg" alt="Hello Robot" onerror="this.alt='Hello Robot'; this.style.opacity='0'; this.parentElement.insertAdjacentHTML('afterbegin','<span>Hello Robot</span>');"></a>
+          <a href="https://code.org" target="_blank" rel="noopener" data-tip="Software Engineering Intern"><img loading="lazy" src="assets/logos/code.org.png" alt="Code.org" onerror="this.alt='Code.org'; this.style.opacity='0'; this.parentElement.insertAdjacentHTML('afterbegin','<span>Code.org</span>');"></a>
+          <a href="https://fiveable.me" target="_blank" rel="noopener" data-tip="Operations & Product Intern"><img loading="lazy" src="assets/logos/fiveable.png" alt="Fiveable" onerror="this.alt='Fiveable'; this.style.opacity='0'; this.parentElement.insertAdjacentHTML('afterbegin','<span>Fiveable</span>');"></a>
         </div>
         <span class="aff-prev-detail">Interned across educational tech and assistive robotics</span>
       </div>
@@ -2112,46 +2355,79 @@ a.contact-value:hover {
 <!-- ============================================================ -->
 <section id="education">
   <div class="container">
-    <div class="section-head">
-      <div class="section-num">§ 03 / Education</div>
-      <h2 class="section-title">Where I&rsquo;ve <em>Studied</em></h2>
-    </div>
-    <div class="edu-grid">
 
-      <div class="exp-card">
-        <div>
-        <h3 class="exp-org">University of Cambridge<span class="sub"><a href="https://www.chia.cam.ac.uk">Centre for Human-Inspired AI</a> &middot; Cambridge, UK</span></h3>
-        <div class="exp-date">Oct 2025 - Jun 2026</div>
-        </div>
-        <div>
+    <!-- One row per school, newest first. Photos and text swap sides on
+         alternate rows (edu-row-flip puts the photos on the right).
+         If a photo file is missing, that photo just hides itself. -->
+    <div class="edu-rows">
 
-        <div class="exp-role">MPhil Human-Inspired Artificial Intelligence</div>
-        <p class="exp-desc">Distinction.<br>Dissertation: <em><a href="assets/papers/Afifah_Dissertation.pdf" target="_blank" rel="noopener">Bias by Whose Definition? The Construct Validity of Dictionary-Based and LLM-as-Judge Bias Evaluation in Conversational AI.</a></em><br>Supervised by <a href="https://malaksadekapps.com/">Dr. Malak Sadek</a>, <a href="https://betsyhj.github.io/">Dr. Jin Huang</a> and <a href="https://www.cl.cam.ac.uk/~hg410/">Dr. Hatice Gunes</a>.</p>
+      <article class="edu-row">
+        <!-- Photos: main first, second after. Click opens full size.
+             Tweak object-position (left/right% top/bottom%) to move the crop. -->
+        <div data-no-caption class="photo-row edu-photos edu-photos-even">
+          <img class="edu-photo-main" style="object-position: 50% 55%;" src="assets/education/cambridge-2.jpg" alt="Afifah in her graduation gown biting a red apple, in front of an apple tree and a stone college chapel" loading="lazy" onerror="this.hidden = true;">
+          <img class="edu-photo-second" style="object-position: 50% 30%;" src="assets/education/cambridge-formal.jpg" alt="Afifah and eight friends in academic gowns at a formal dinner in a wood-panelled college hall" loading="lazy" onerror="this.hidden = true;">
         </div>
-      </div>
+        <div class="edu-text">
+          <div class="edu-year">2026</div>
+          <h3 class="exp-org">University of Cambridge<span class="sub"><a href="https://www.chia.cam.ac.uk">Centre for Human-Inspired AI</a> &middot; Cambridge, UK</span></h3>
+          <div class="exp-date">Oct 2025 - Jun 2026</div>
+          <p class="edu-degree">MPhil Human-Inspired Artificial Intelligence</p>
+          <ul class="edu-badges">
+            <li class="gold">Distinction!</li>
+            <li>Dissertation</li>
+          </ul>
+          <p class="edu-body"><em><a href="assets/papers/Afifah_Dissertation.pdf" target="_blank" rel="noopener">Bias by Whose Definition? The Construct Validity of Dictionary-Based and LLM-as-Judge Bias Evaluation in Conversational AI.</a></em></p>
+          <p class="edu-body">Supervised by <a href="https://malaksadekapps.com/">Dr. Malak Sadek</a>, <a href="https://betsyhj.github.io/">Dr. Jin Huang</a> and <a href="https://www.cl.cam.ac.uk/~hg410/">Dr. Hatice Gunes</a>. Watch me<a href="https://youtube.com/shorts/BJizbJb5Jwg" target="_blank" rel="noopener"> explain it to my sister</a> for Cambridge University.</p>
+        </div>
+      </article>
 
-      <div class="exp-card">
-        <div>
-        <h3 class="exp-org">University of Washington<span class="sub"><a href="https://www.cs.washington.edu">Paul G. Allen School of Computer Science &amp; Engineering</a> &middot; Seattle, USA</span></h3>
-        <div class="exp-date">Sep 2022 - Jun 2025</div>
+      <article class="edu-row edu-row-flip">
+        <!-- Photos: main first, second after. Click opens full size.
+             Tweak object-position (left/right% top/bottom%) to move the crop. -->
+        <div data-no-caption class="photo-row edu-photos edu-photos-55-45">
+          <img class="edu-photo-main" style="object-position: 50% 85%;" src="assets/education/uw.jpg" alt="Afifah under the cherry blossoms on the UW quad, holding a purple Allen School stole" loading="lazy" onerror="this.hidden = true;">
+          <img class="edu-photo-second" style="object-position: 50% 30%;" src="assets/education/uw-capstone.jpg" alt="Afifah in cap and gown holding flowers, with two capstone teammates outside the UW graduation venue" loading="lazy" onerror="this.hidden = true;">
         </div>
-        <div>
-        <div class="exp-role">B.S. Computer Science, Minor in Law, Societies &amp; Justice</div>
-        <p class="exp-desc">GPA 3.77/4.00, Dean&rsquo;s List, completed one year early. <br> Capstone: Ointment Care Robot for Limited Mobility Users, with <a href="https://www.mayacakmak.io/home">Dr. Maya Cakmak</a>.</p>
-        <p class="edu-note">Honors Study abroad in Rome, Italy (Jan - Mar 2024): <em>The Global Refugee Crisis: From Devastation to Diaspora</em>.</p>
+        <div class="edu-text">
+          <div class="edu-year">2025</div>
+          <h3 class="exp-org">University of Washington<span class="sub"><a href="https://www.cs.washington.edu">Paul G. Allen School of Computer Science &amp; Engineering</a> &middot; Seattle, USA</span></h3>
+          <div class="exp-date">Sep 2022 - Jun 2025</div>
+          <p class="edu-degree">B.S. Computer Science, Minor in Law, Societies &amp; Justice</p>
+          <ul class="edu-badges">
+            <li class="gold">1 year early</li>
+            <li>GPA 3.77</li>
+            <li>Dean&rsquo;s List</li>
+          </ul>
+          <p class="edu-body">Capstone: Ointment Care Robot for Limited Mobility Users, with <a href="https://www.mayacakmak.io/home">Dr. Maya Cakmak</a>.</p>
+          <div class="side-quest">
+            <!-- Rome photo: click opens full size -->
+            <span data-no-caption class="photo-row sq-photo"><img src="assets/education/uw-rome.jpg" alt="Afifah and a friend posing back to back in front of the Colosseum at night" loading="lazy" onerror="this.parentElement.hidden = true;"></span>
+            <p><span class="sq-label">side quest</span>Honors study abroad in Rome, 2024: <em>The Global Refugee Crisis</em></p>
+          </div>
         </div>
-      </div>
+      </article>
 
-      <div class="exp-card">
-        <div>
-        <h3 class="exp-org">Bellevue College<span class="sub">Bellevue, USA</span></h3>
-        <div class="exp-date">Sep 2020 - Jun 2022</div>
+      <article class="edu-row">
+        <!-- Photos: main first, second after. Click opens full size.
+             Tweak object-position (left/right% top/bottom%) to move the crop. -->
+        <div data-no-caption class="photo-row edu-photos">
+          <img class="edu-photo-main" style="object-position: 50% 30%;" src="assets/education/bellevue.jpg" alt="Afifah walking with four friends in graduation stoles along a garden path" loading="lazy" onerror="this.hidden = true;">
+          <img class="edu-photo-second" style="object-position: 50% 0%;" src="assets/education/bellevue-2.jpg" alt="Afifah in a graduation gown with a red stole and honor cords, holding a bouquet of pink flowers" loading="lazy" onerror="this.hidden = true;">
         </div>
-        <div>
-        <div class="exp-role">A.A. Arts and Sciences &amp; A.S. Engineering, Physics and Atmospheric Sciences</div>
-        <p class="exp-desc">GPA 3.98/4.00, Dean&rsquo;s List. <br> Dual associates earned concurrently with high school through dual credit. </p>
+        <div class="edu-text">
+          <div class="edu-year">2022</div>
+          <h3 class="exp-org">Bellevue College<span class="sub">Bellevue, USA</span></h3>
+          <div class="exp-date">Sep 2020 - Jun 2022</div>
+          <p class="edu-degree">A.A. Arts and Sciences &amp; A.S. Engineering, Physics and Atmospheric Sciences</p>
+          <ul class="edu-badges">
+            <li class="gold">While in high school</li>
+            <li>GPA 3.98</li>
+            <li>Dean&rsquo;s List</li>
+          </ul>
+          <p class="edu-body">Dual associates earned through dual credit.</p>
         </div>
-      </div>
+      </article>
 
     </div>
   </div>
@@ -2162,10 +2438,6 @@ a.contact-value:hover {
 <!-- ============================================================ -->
 <section id="experience" class="alt-bg">
   <div class="container">
-    <div class="section-head">
-      <div class="section-num">§ 04 / Experience</div>
-      <h2 class="section-title">Where I&rsquo;ve <em>Worked</em></h2>
-    </div>
     <div class="chip-bar" id="role-bar" role="group" aria-label="View experience through a different lens">
       <span class="chip-label">View through a different lens:</span>
       <button class="chip" data-role="all" aria-pressed="true">All</button>
@@ -2174,12 +2446,6 @@ a.contact-value:hover {
       <button class="chip" data-role="policy" aria-pressed="false">Policy &amp; Governance</button>
       <button class="chip" data-role="product" aria-pressed="false">Product &amp; Design</button>
       <button class="chip" data-role="educator" aria-pressed="false">Education</button>
-    </div>
-    <div class="chip-bar" id="tone-bar" role="group" aria-label="Change the voice of the descriptions">
-      <span class="chip-label">Or in the voice of:</span>
-      <button class="chip" data-tone="plain" aria-pressed="true">Plain</button>
-      <button class="chip" data-tone="eli5" aria-pressed="false">ELI5</button>
-      <button class="chip" data-tone="tldr" aria-pressed="false">TL;DR</button>
     </div>
     <div class="exp-grid">
 
@@ -2517,6 +2783,9 @@ a.contact-value:hover {
 <!-- ============================================================ -->
 <!-- TALKS & TEACHING -->
 <!-- ============================================================ -->
+<!-- Talks and teaching sit side by side (.split-page). Sections inside this
+     wrapper stay here; the router does not move them. -->
+<div class="split-page">
 <section id="talks">
   <div class="container">
     <div class="section-head">
@@ -2732,10 +3001,13 @@ a.contact-value:hover {
     </div>
   </div>
 </section>
+</div>
 
 <!-- ============================================================ -->
 <!-- SKILLS -->
 <!-- ============================================================ -->
+<!-- Skills hidden for now. To bring it back: remove this comment wrapper, and
+     uncomment the skills nav link and the skills line in the PAGES map.
 <section id="skills">
   <div class="container">
     <div class="section-head">
@@ -2827,7 +3099,7 @@ a.contact-value:hover {
 
     </div>
   </div>
-</section>
+</section> -->
 
 <!-- ============================================================ -->
 <!-- BEYOND (commented out – kept for reference) -->
@@ -2937,10 +3209,6 @@ a.contact-value:hover {
 <!-- ============================================================ -->
 <section id="personal" class="alt-bg">
   <div class="container">
-    <div class="section-head">
-      <div class="section-num">§ 10 / Personal</div>
-      <h2 class="section-title">Off the <em>screen</em></h2>
-    </div>
 
     <p class="personal-intro">
       When I&rsquo;m not at a computer, I love to hike, climb, sew + design clothes, ride motorcycles, and travel!
@@ -2971,31 +3239,31 @@ a.contact-value:hover {
             data-caption is shown in the lightbox.
           -->
           <button class="gallery-item" data-src="assets/gallery/northpak.jpeg" data-caption="In the valleys of northern pakistan, where the Himalayas, Karakoram, and Hindu Kush ranges meet. Easily one of the most beautiful places I have ever had the privilege to visit.">
-            <img src="assets/gallery/northpak.jpeg" alt="Travel photo" onerror="this.parentElement.classList.add('placeholder');">
+            <img loading="lazy" src="assets/gallery/northpak.jpeg" alt="Travel photo" onerror="this.parentElement.classList.add('placeholder');">
           </button>
           <button class="gallery-item" data-src="assets/gallery/manarola.jpeg" data-caption="Little village of Manarola, in Cinque Terre, Italy. Did a bit of cliff diving here :)">
-            <img src="assets/gallery/manarola.jpeg" alt="Travel photo" onerror="this.parentElement.classList.add('placeholder');">
+            <img loading="lazy" src="assets/gallery/manarola.jpeg" alt="Travel photo" onerror="this.parentElement.classList.add('placeholder');">
           </button>
           <button class="gallery-item" data-src="assets/gallery/budapest.jpeg" data-caption="Only had a few hours in budapest but it was beautiful! Definitely check out the Metropolitan Ervin Szabó Library if you're there.">
-            <img src="assets/gallery/budapest.jpeg" alt="Travel photo" onerror="this.parentElement.classList.add('placeholder');">
+            <img loading="lazy" src="assets/gallery/budapest.jpeg" alt="Travel photo" onerror="this.parentElement.classList.add('placeholder');">
           </button>
           <button class="gallery-item" data-src="assets/gallery/malta.jpeg" data-caption="The most unreal water I have ever seen in Malta, a definite hidden gem.">
-            <img src="assets/gallery/malta.jpeg" alt="Travel photo" onerror="this.parentElement.classList.add('placeholder');">
+            <img loading="lazy" src="assets/gallery/malta.jpeg" alt="Travel photo" onerror="this.parentElement.classList.add('placeholder');">
           </button>
           <button class="gallery-item" data-src="assets/gallery/istanbul.jpeg" data-caption="Sunrise in Istanbul, where I spent a few days of Ramadan.">
-            <img src="assets/gallery/istanbul.jpeg" alt="Travel photo" onerror="this.parentElement.classList.add('placeholder');">
+            <img loading="lazy" src="assets/gallery/istanbul.jpeg" alt="Travel photo" onerror="this.parentElement.classList.add('placeholder');">
           </button>
           <button class="gallery-item" data-src="assets/gallery/banff.jpeg" data-caption="Lake Moraine in Banff, Canada!">
-            <img src="assets/gallery/banff.jpeg" alt="Travel photo" onerror="this.parentElement.classList.add('placeholder');">
+            <img loading="lazy" src="assets/gallery/banff.jpeg" alt="Travel photo" onerror="this.parentElement.classList.add('placeholder');">
           </button>
           <button class="gallery-item" data-src="assets/gallery/seville.jpg" data-caption="Andalusia, Spain was a gorgeous mix of cultures, architectures and history that I was so grateful to witness.">
-            <img src="assets/gallery/seville.jpg" alt="Travel photo" onerror="this.parentElement.classList.add('placeholder');">
+            <img loading="lazy" src="assets/gallery/seville.jpg" alt="Travel photo" onerror="this.parentElement.classList.add('placeholder');">
           </button>
           <button class="gallery-item" data-src="assets/gallery/dolomites.jpeg" data-caption="Did you know that the Dolomites used to be a coral reef??!! Such a cool range, teared up a bit when I saw them for the first time.">
-            <img src="assets/gallery/dolomites.jpeg" alt="Travel photo" onerror="this.parentElement.classList.add('placeholder');">
+            <img loading="lazy" src="assets/gallery/dolomites.jpeg" alt="Travel photo" onerror="this.parentElement.classList.add('placeholder');">
           </button>
           <button class="gallery-item" data-src="assets/gallery/wash.jpeg" data-caption="My favorite hobby is telling British people about how cool Washington is.">
-            <img src="assets/gallery/wash.jpeg" alt="Travel photo" onerror="this.parentElement.classList.add('placeholder');">
+            <img loading="lazy" src="assets/gallery/wash.jpeg" alt="Travel photo" onerror="this.parentElement.classList.add('placeholder');">
           </button>
         </div>
       </div>
@@ -3009,7 +3277,7 @@ a.contact-value:hover {
   <button class="lightbox-close" aria-label="Close">&times;</button>
   <button class="lightbox-arrow lightbox-prev" aria-label="Previous">&lsaquo;</button>
   <button class="lightbox-arrow lightbox-next" aria-label="Next">&rsaquo;</button>
-  <img class="lightbox-img" src="" alt="" />
+  <img loading="lazy" class="lightbox-img" src="" alt="" />
   <div class="lightbox-caption"></div>
 </div>
 
@@ -3018,41 +3286,9 @@ a.contact-value:hover {
 <!-- ============================================================ -->
 <section class="contact" id="contact">
   <div class="container">
-    <h2>Get in touch.</h2>
-    <p class="contact-text">
-      I am always down to chat about my work, interests, potential collaborations, or to grab a coffee :)
-    </p>
-
-    <div class="contact-grid">
-      <div class="contact-item">
-        <div class="contact-label">Email</div>
-        <a class="contact-value" href="mailto:ak2687@cam.ac.uk">ak2687@cam.ac.uk</a>
-      </div>
-      <div class="contact-item">
-        <div class="contact-label">LinkedIn</div>
-        <a class="contact-value" href="https://www.linkedin.com/in/afifah-k/" target="_blank" rel="noopener">in/afifah-k</a>
-      </div>
-      <div class="contact-item">
-        <div class="contact-label">GitHub</div>
-        <a class="contact-value" href="https://github.com/AfifahK" target="_blank" rel="noopener">AfifahK</a>
-      </div>
-      <div class="contact-item">
-        <div class="contact-label">X</div>
-        <a class="contact-value" href="https://x.com/afifahkashif" target="_blank" rel="noopener">@afifahkashif</a>
-      </div>
-      <div class="contact-item">
-        <div class="contact-label">Research</div>
-        <a class="contact-value" href="https://scholar.google.com/citations?user=VoVDY4AAAAAJ&hl=en" target="_blank" rel="noopener">Google Scholar</a>
-      </div>
-      <div class="contact-item">
-        <div class="contact-label">Currently in</div>
-        <span class="contact-value">SF Bay Area</span>
-      </div>
-    </div>
-
     <div class="contact-foot">
       <div>© <span id="year">2026</span> Afifah Kashif</div>
-      <div>Last updated Oct 2026</div>
+      <div>Last updated Nov 2026</div>
     </div>
   </div>
 </section>
@@ -3078,25 +3314,97 @@ if (navToggle && navLinks) {
 }
 
 
-// --- Smooth scroll with nav offset -----------------------------------------
-document.querySelectorAll('a[href^="#"]').forEach(a => {
-  a.addEventListener('click', e => {
-    const href = a.getAttribute('href');
-    // Placeholder publication links (href="#" with no target), don't scroll
-    if (href === '#') {
-      e.preventDefault();
-      return;
-    }
-    if (href.length > 1) {
-      const target = document.querySelector(href);
-      if (target) {
-        e.preventDefault();
-        const top = target.getBoundingClientRect().top + window.pageYOffset - 70;
-        window.scrollTo({ top, behavior: 'smooth' });
-      }
-    }
+// --- Pages (hash router) ------------------------------------------------------
+// Each nav item is its own "page". A page is just a list of section ids, shown
+// in the order written here; every other section gets the hidden attribute.
+// EDIT THIS MAP to regroup sections. The key is the URL hash (/#research).
+// Ids that are not in the document (e.g. the commented-out #beyond) are skipped.
+// #contact is not listed: it is the footer on every page.
+const PAGES = {
+  about:      ['top'],
+  news:       ['news'],
+  education:  ['education'],
+  experience: ['experience'],
+  research:   ['publications', 'projects'],
+  talks:      ['talks', 'teaching', 'beyond'],
+  // skills:  ['skills'],   // section is commented out in the HTML
+  personal:   ['personal'],
+};
+const DEFAULT_PAGE = 'about';
+const NAV_OFFSET = 70;   // height of the fixed nav
+
+const pageSections = {};   // page -> its section elements that exist
+const pageOfSection = new Map();
+const pagesAnchor = document.getElementById('lightbox') || document.getElementById('contact');
+Object.entries(PAGES).forEach(([page, ids]) => {
+  pageSections[page] = ids.map(id => document.getElementById(id)).filter(Boolean);
+  pageSections[page].forEach(el => {
+    pageOfSection.set(el, page);
+    // Put the sections in map order in the document too (sections inside a
+    // layout wrapper such as .split-page keep the order written in the HTML)
+    if (el.parentNode === pagesAnchor.parentNode) pagesAnchor.parentNode.insertBefore(el, pagesAnchor);
   });
 });
+let currentPage = null;
+
+// Work out what a hash points at: { page, target } where target is the element
+// to scroll to, or null for the top of the page.
+function resolveHash(hash) {
+  let id = (hash || '').replace(/^#/, '');
+  try { id = decodeURIComponent(id); } catch (err) {}
+  if (!id) return { page: DEFAULT_PAGE, target: null };
+  if (pageSections[id]) return { page: id, target: null };
+  const el = document.getElementById(id);
+  if (!el) return { page: DEFAULT_PAGE, target: null };
+  for (const [section, page] of pageOfSection) {
+    if (section.contains(el)) {
+      // A link to the first section of a page is just the top of that page
+      return { page, target: el === pageSections[page][0] ? null : el };
+    }
+  }
+  // On every page (the contact footer): stay where we are and scroll to it
+  return { page: currentPage || DEFAULT_PAGE, target: el };
+}
+
+function showPage(page) {
+  if (page === currentPage) return false;
+  currentPage = page;
+  Object.entries(pageSections).forEach(([name, sections]) => {
+    sections.forEach((el, i) => {
+      el.hidden = name !== page;
+      el.classList.toggle('page-first', i === 0);
+    });
+  });
+  document.querySelectorAll('.nav-links a[href^="#"]').forEach(a => {
+    const active = resolveHash(a.getAttribute('href')).page === page;
+    a.classList.toggle('active', active);
+    if (active) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
+  document.dispatchEvent(new CustomEvent('pagechange', { detail: { page } }));
+  return true;
+}
+
+function route(hash) {
+  const { page, target } = resolveHash(hash);
+  const switched = showPage(page);
+  // Jump when the page changed, glide when staying on the same page
+  const behavior = switched ? 'instant' : 'smooth';
+  const top = target ? target.getBoundingClientRect().top + window.pageYOffset - NAV_OFFSET : 0;
+  window.scrollTo({ top: Math.max(0, top), behavior });
+}
+
+document.addEventListener('click', e => {
+  const a = e.target.closest && e.target.closest('a[href^="#"]');
+  if (!a) return;
+  const href = a.getAttribute('href');
+  e.preventDefault();
+  // Placeholder links (href="#" with no target) do nothing
+  if (href === '#') return;
+  if (href !== location.hash) history.pushState(null, '', location.pathname + location.search + href);
+  route(href);
+});
+// Back / forward, or a hash typed into the address bar
+window.addEventListener('hashchange', () => route(location.hash));
 
 
 // --- Reveal-on-scroll animation --------------------------------------------
@@ -3199,7 +3507,7 @@ if (document.getElementById('hikes-map') && typeof L !== 'undefined') {
     // hides the broken image so missing files just show the text content.
     let popupHTML = '';
     if (h.photo) {
-      popupHTML += `<img class="popup-photo" src="${h.photo}" alt="${h.name}" onerror="this.style.display='none';" />`;
+      popupHTML += `<img loading="lazy" class="popup-photo" src="${h.photo}" alt="${h.name}" onerror="this.style.display='none';" />`;
     }
     popupHTML += `<div class="popup-text"><strong>${h.name}</strong>`;
     if (h.notes) popupHTML += `<em>${h.notes}</em>`;
@@ -3218,6 +3526,14 @@ if (document.getElementById('hikes-map') && typeof L !== 'undefined') {
   // Re-enable scroll on click
   map.on('click', () => map.scrollWheelZoom.enable());
   map.on('mouseout', () => map.scrollWheelZoom.disable());
+
+  // The map may be created while its page is hidden (zero size). Whenever the
+  // page holding it is shown, re-measure and re-fit the hikes.
+  document.addEventListener('pagechange', () => {
+    if (map.getContainer().closest('[hidden]')) return;
+    map.invalidateSize();
+    if (bounds.length) map.fitBounds(bounds, { padding: [40, 40] });
+  });
 }
 
 
@@ -3236,7 +3552,7 @@ if (lightbox) {
   const showImage = (idx) => {
     currentIdx = idx;
     lbImg.src = currentSet[idx].src;
-    lbImg.alt = currentSet[idx].caption;
+    lbImg.alt = currentSet[idx].alt || currentSet[idx].caption;
     lbCap.textContent = currentSet[idx].caption;
     // Show/hide arrows based on set size and position
     lbPrev.hidden = currentSet.length <= 1 || idx === 0;
@@ -3281,7 +3597,9 @@ if (lightbox) {
   // Photo-row images — each .photo-row is its own set
   document.querySelectorAll('.photo-row').forEach(row => {
     const imgs = [...row.querySelectorAll('img')];
-    const set = imgs.map(img => ({ src: img.src, caption: img.alt || '' }));
+    // data-no-caption on the row: open the photo with no caption text under it
+    const noCaption = row.hasAttribute('data-no-caption');
+    const set = imgs.map(img => ({ src: img.src, caption: noCaption ? '' : (img.alt || ''), alt: img.alt || '' }));
     imgs.forEach((img, i) => {
       img.addEventListener('click', () => openLightbox(set, i));
     });
@@ -3313,7 +3631,7 @@ if (lightbox) {
 (function () {
   const roleBar = document.getElementById('role-bar');
   const toneBar = document.getElementById('tone-bar');
-  if (!roleBar || !toneBar) return;
+  if (!roleBar) return;   // the voice toggle (#tone-bar) is optional
   const cards = [...document.querySelectorAll('#experience .exp-card[data-roles]')];
   const valid = [...roleBar.querySelectorAll('.chip')].map(c => c.dataset.role);
   const state = { role: 'all', tone: 'plain' };
@@ -3324,7 +3642,7 @@ if (lightbox) {
 
   function render() {
     press(roleBar, 'role', state.role);
-    press(toneBar, 'tone', state.tone);
+    if (toneBar) press(toneBar, 'tone', state.tone);
     cards.forEach(card => {
       card.hidden = state.role !== 'all' && !card.dataset.roles.split(' ').includes(state.role);
       // A chosen tone wins; otherwise use the role wording if this card has one.
@@ -3345,7 +3663,7 @@ if (lightbox) {
     history.replaceState(null, '', url);
     render();
   });
-  toneBar.addEventListener('click', e => {
+  if (toneBar) toneBar.addEventListener('click', e => {
     const chip = e.target.closest('.chip');
     if (!chip) return;
     state.tone = chip.dataset.tone;
@@ -3385,6 +3703,12 @@ document.querySelectorAll('.socials a[title]').forEach(a => {
   a.dataset.tip = a.getAttribute('title');
   a.removeAttribute('title');
 });
+
+
+// --- Open the page named in the URL (no hash = about) --------------------------
+// Runs last so everything above (the map included) is set up first.
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+route(location.hash);
 
 </script>
 </body>
