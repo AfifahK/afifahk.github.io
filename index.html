@@ -815,7 +815,10 @@ section.page-first { padding-top: 7rem; }
 #publications .pub-status-green { background: var(--pill-green-bg); color: var(--pill-green-ink); }
 #publications .pub-status-outline { border-color: var(--ink-muted); color: var(--ink-soft); }
 /* Only rows that are real links react to the mouse */
-#publications .pub-arrow { color: var(--forest); font-size: 0.9em; margin-left: 0.2rem; }
+#publications .pub-side { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0.4rem; margin-top: 0.2rem; }
+#publications .pub-side .pub-status { margin-top: 0; }
+#publications .pub-open { border-color: var(--forest); color: var(--forest); transition: background 0.2s, color 0.2s; }
+#publications a.pub:hover .pub-open { background: var(--forest); color: #fff; }
 #publications a.pub:hover { background: var(--cream-card); }
 #publications a.pub:hover .pub-title { color: var(--forest-deep); }
 #publications a.pub:focus-visible { outline: 2px solid var(--forest); outline-offset: 2px; }
@@ -828,6 +831,7 @@ section.page-first { padding-top: 7rem; }
   }
   #publications .pub-year { grid-area: year; font-size: 1.05rem; }
   #publications .pub-status { grid-area: status; margin-top: 0; }
+  #publications .pub-side { grid-area: status; margin-top: 0; }
   #publications .pub-body { grid-area: body; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1448,6 +1452,8 @@ section.page-first { padding-top: 7rem; }
   color: var(--ink-soft);
   cursor: pointer;
 }
+#talks .talk-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+#talks a.more-btn, #talk-dialog .talk-post { text-decoration: none; }
 #talks .more-btn:hover { background: var(--forest); border-color: var(--forest); color: #fff; }
 #talks .more-btn:focus-visible { outline: 2px solid var(--forest); outline-offset: 2px; }
 #talk-dialog {
@@ -1504,6 +1510,19 @@ section.page-first { padding-top: 7rem; }
 #talk-dialog .talk-badge { display: inline-block; padding: 0.22rem 0.6rem; border-radius: 999px; background: #f0dcae; color: #5c3d0a; font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.03em; }
 #talk-dialog .talk-full { margin: 1rem 0 0; font-size: 0.98rem; line-height: 1.65; color: var(--ink-soft); }
 #talk-dialog .talk-full a { color: var(--forest); }
+#talk-dialog .talk-post {
+  display: inline-block;
+  margin-top: 1rem;
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--forest);
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  color: var(--forest);
+}
+#talk-dialog .talk-post:hover { background: var(--forest); color: #fff; }
+#talk-dialog .talk-post:focus-visible { outline: 2px solid var(--forest); outline-offset: 2px; }
 @media (max-width: 540px) { #talk-dialog { padding: 1.6rem 1.3rem 1.4rem; } }
 
 /* --- Teaching: five small cards ------------------------------------------- */
@@ -1624,6 +1643,7 @@ section.page-first { padding-top: 7rem; }
 }
 #talks .talk-badge { left: 0.6rem; background: var(--tt-gold-bg); color: var(--tt-gold-ink); }
 #talks .talk-count { right: 0.6rem; background: rgba(28, 42, 31, 0.78); color: #fff; }
+#talks .talk-photo .talk-pill { position: absolute; top: 0.6rem; right: 0.6rem; pointer-events: none; }
 #talks .talk-body {
   display: flex;
   flex-direction: column;
@@ -2024,6 +2044,24 @@ section.page-first { padding-top: 7rem; }
   opacity: 0.6;
   text-transform: uppercase;
 }
+
+/* Small pill under an experience entry: "See photo" (lightbox) or "See more" (link) */
+.see-photo-btn {
+  display: inline-block;
+  margin-top: 0.7rem;
+  padding: 0.22rem 0.65rem;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--cream);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.02em;
+  color: var(--ink-soft);
+  text-decoration: none;
+  cursor: pointer;
+}
+.see-photo-btn:hover { background: var(--forest); border-color: var(--forest); color: #fff; }
+.see-photo-btn:focus-visible { outline: 2px solid var(--forest); outline-offset: 2px; }
 
 /* --- Lightbox --- */
 .lightbox {
@@ -2668,7 +2706,7 @@ a.contact-value:hover {
           <span data-v="product" hidden>Co-designing an open-source, multi-persona LLM interface and the controlled human-subjects study testing whether it reduces political polarization. Spans game design, HCI, cognitive science and AI alignment.</span>
           <span data-t="eli5" hidden>Online, people end up angry at each other. I&rsquo;m helping test a chatbot that speaks in many different voices, to see if it helps people disagree less.</span>
           <span data-t="tldr" hidden>Human-subjects study: open-source multi-persona LLM interface vs. political polarization.</span></p>
-        <a href="https://pluralistic-ai-lab.github.io/" target="_blank" rel="noopener" class="project-link" style="display: block; text-align: right;">See more &rarr;</a>
+        <a href="https://pluralistic-ai-lab.github.io/" target="_blank" rel="noopener" class="see-photo-btn">See more <span aria-hidden="true">&#8599;</span></a>
       </div>
 
       <div class="exp-card" data-roles="policy research">
@@ -2702,7 +2740,9 @@ a.contact-value:hover {
           <span data-v="product" hidden>Led template design for an accessible, multilingual learning platform deployed in local schools, shaping a &ldquo;templates&rdquo; system around how first-time coders get stuck.</span>
           <span data-t="eli5" hidden>I helped build a way for kids to learn coding in many languages, and brought it to local schools. I also helped volunteers work together and made starter templates so beginners don&rsquo;t get stuck.</span>
           <span data-t="tldr" hidden>Led rollout of accessible multilingual coding platform in local schools; ran open-source community; built templates.</span></p>
-        <a href="assets/events/wordplay.jpeg" target="_blank" rel="noopener" class="project-link" style="display: block; text-align: right;">See photo &rarr;</a>
+        <!-- Opens the photo in the lightbox instead of a new tab -->
+        <button type="button" class="see-photo-btn">See photo <span aria-hidden="true">+</span></button>
+        <span class="photo-row" data-no-caption hidden><img src="assets/events/wordplay.jpeg" alt="The Wordplay team with their research poster" loading="lazy"></span>
       </div>
 
       <div class="exp-card" data-roles="engineer">
@@ -2809,9 +2849,12 @@ a.contact-value:hover {
       <a class="pub" data-areas="eval preprint" href="https://arxiv.org/abs/2611.33690" target="_blank" rel="noopener">
         <div class="pub-year">2026</div>
         <div class="pub-body">
-          <h3 class="pub-title">Refusal Is Not Scored: A Coverage Limit in Content-Based Bias Evaluation <span class="pub-arrow" aria-hidden="true">&rarr;</span></h3>
+          <h3 class="pub-title">Refusal Is Not Scored: A Coverage Limit in Content-Based Bias Evaluation</h3>
           <p class="pub-meta"><span class="pub-venue">arXiv preprint arXiv:2611.33690</span> <span class="pub-authors"><span class="me">Afifah Kashif</span>, Malak Sadek, Jin Huang, Hatice Gunes</span></p>
         </div>
+        <span class="pub-side">
+          <span class="pub-status pub-open">Read paper <span aria-hidden="true">&#8599;</span></span>
+        </span>
       </a>
 
       <div class="pub" data-areas="eval gov peer">
@@ -2825,10 +2868,13 @@ a.contact-value:hover {
       <a class="pub" data-areas="review hri design" href="https://scholar.google.com/citations?view_op=view_citation&hl=en&user=VoVDY4AAAAAJ&citation_for_view=VoVDY4AAAAAJ:UeHWp8X0CEIC" target="_blank" rel="noopener">
         <div class="pub-year">2026</div>
         <div class="pub-body">
-          <h3 class="pub-title">Beyond the Monolithic Interface: A Research Agenda for Plural Conversational AI <span class="pub-arrow" aria-hidden="true">&rarr;</span></h3>
+          <h3 class="pub-title">Beyond the Monolithic Interface: A Research Agenda for Plural Conversational AI</h3>
           <p class="pub-meta"><span class="pub-venue">Humanities and Social Sciences Communications (Nature Portfolio)</span> <span class="pub-authors">Avijit Ghosh, <span class="me">Afifah Kashif</span>, Isabelle Kohout, Zhenzhen Qi</span></p>
         </div>
-        <span class="pub-status pub-status-gold">Under Review</span>
+        <span class="pub-side">
+          <span class="pub-status pub-status-gold">Under Review</span>
+          <span class="pub-status pub-open">Read paper <span aria-hidden="true">&#8599;</span></span>
+        </span>
       </a>
 
       <div class="pub" data-areas="eval gov peer">
@@ -2842,33 +2888,45 @@ a.contact-value:hover {
       <a class="pub" data-areas="hri gov design peer" href="https://drive.google.com/file/d/1nW212eouV6DEuz1ySuvc4G37OlSVM7dX/view" target="_blank" rel="noopener">
         <div class="pub-year">2026</div>
         <div class="pub-body">
-          <h3 class="pub-title">Governance as Methodology: Toward Anticipatory, Design-Embedded Governance for Human-Robot Interaction <span class="pub-arrow" aria-hidden="true">&rarr;</span></h3>
+          <h3 class="pub-title">Governance as Methodology: Toward Anticipatory, Design-Embedded Governance for Human-Robot Interaction</h3>
           <p class="pub-meta"><span class="pub-venue">2nd Interactive AI for Human-Centered Robotics Workshop @ ACM/IEEE HRI</span> <span class="pub-authors"><span class="me">Afifah Kashif</span>, Malak Sadek</span></p>
         </div>
+        <span class="pub-side">
+          <span class="pub-status pub-open">Read paper <span aria-hidden="true">&#8599;</span></span>
+        </span>
       </a>
 
       <a class="pub" data-areas="gov preprint" href="https://arxiv.org/abs/2602.01503" target="_blank" rel="noopener">
         <div class="pub-year">2026</div>
         <div class="pub-body">
-          <h3 class="pub-title">Governance at the Edge of Architecture: Regulating NeuroAI and Neuromorphic Systems <span class="pub-arrow" aria-hidden="true">&rarr;</span></h3>
+          <h3 class="pub-title">Governance at the Edge of Architecture: Regulating NeuroAI and Neuromorphic Systems</h3>
           <p class="pub-meta"><span class="pub-venue">arXiv preprint arXiv:2602.01503</span> <span class="pub-authors"><span class="me">Afifah Kashif</span>, Abdul Muhsin Hameed, Asim Iqbal</span></p>
         </div>
+        <span class="pub-side">
+          <span class="pub-status pub-open">Read paper <span aria-hidden="true">&#8599;</span></span>
+        </span>
       </a>
 
       <a class="pub" data-areas="hri gov peer" href="https://caregivingrobots.github.io/assets/pdf/papers/5.pdf" target="_blank" rel="noopener">
         <div class="pub-year">2025</div>
         <div class="pub-body">
-          <h3 class="pub-title">Regulatory Considerations for Physically Assistive Robotics Researchers <span class="pub-arrow" aria-hidden="true">&rarr;</span></h3>
+          <h3 class="pub-title">Regulatory Considerations for Physically Assistive Robotics Researchers</h3>
           <p class="pub-meta"><span class="pub-venue">Physical Caregiving Robots Workshop @ ACM/IEEE HRI</span> <span class="pub-authors"><span class="me">Afifah Kashif</span>, Amal Nanavati, Maya Cakmak</span></p>
         </div>
+        <span class="pub-side">
+          <span class="pub-status pub-open">Read paper <span aria-hidden="true">&#8599;</span></span>
+        </span>
       </a>
 
       <a class="pub" data-areas="eval peer" href="https://zenodo.org/records/15353103" target="_blank" rel="noopener">
         <div class="pub-year">2025</div>
         <div class="pub-body">
-          <h3 class="pub-title">Assessing GPT&rsquo;s Bias Towards Stigmatized Social Groups: An Intersectional Case Study on Nationality Prejudice and Psychophobia <span class="pub-arrow" aria-hidden="true">&rarr;</span></h3>
+          <h3 class="pub-title">Assessing GPT&rsquo;s Bias Towards Stigmatized Social Groups: An Intersectional Case Study on Nationality Prejudice and Psychophobia</h3>
           <p class="pub-meta"><span class="pub-venue">Considering Cultural and Linguistic Diversity in AI Workshop, ASIS&amp;T US West</span> <span class="pub-authors"><span class="me">Afifah Kashif</span>*, Heer Patel*</span> <span class="pub-note">*authors contributed equally</span></p>
         </div>
+        <span class="pub-side">
+          <span class="pub-status pub-open">Read paper <span aria-hidden="true">&#8599;</span></span>
+        </span>
       </a>
 
     </div>
@@ -3084,9 +3142,9 @@ a.contact-value:hover {
       <article class="talk-card talk-lead">
         <div class="talk-photo">
           <div class="photo-row">
+            <img src="assets/events/chia-conf3.JPG" alt="CHIA Annual Conference 2026" loading="lazy">
             <img src="assets/events/chia-conf1.jpeg" alt="CHIA Annual Conference 2026" loading="lazy">
             <img src="assets/events/chia-conf2.JPG" alt="CHIA Annual Conference 2026" loading="lazy">
-            <img src="assets/events/chia-conf3.JPG" alt="CHIA Annual Conference 2026" loading="lazy">
           </div>
           <span class="talk-badge">Panel Speaker</span>
         </div>
@@ -3099,12 +3157,23 @@ a.contact-value:hover {
         </div>
       </article>
 
-      <article class="talk-card talk-text">
+      <article class="talk-card">
+        <div class="talk-photo">
+          <div class="photo-row">
+            <img style="object-position: 50% 58%;" src="assets/events/hack-the-law.jpeg" alt="Afifah at Stanford's Main Quad" loading="lazy">
+          </div>
+          <span class="talk-badge">Research Pitch</span>
+          <span class="talk-pill">Winner</span>
+        </div>
         <div class="talk-body">
-          <div class="talk-text-top"><span class="talk-badge">Research Pitch</span><span class="talk-pill">Winner</span></div>
           <div class="talk-date">June 2026</div>
-          <h3 class="talk-name"><a href="https://hackthelaw-cambridge.com/research/" target="_blank" rel="noopener">Hack the Law</a></h3>
-          <p class="talk-full">Won the <a href="https://hackthelaw-cambridge.com/research/" target="_blank" rel="noopener"><strong>Hack the Law Research Pitch Competition</strong></a> (Stanford x Cambridge) with <em>Disagreement-Aware Legal AI: A System and Human Study on Surfacing Doctrinal Contestation</em>. Funded for research placement at Stanford&rsquo;s Legal Innovation through Frontier Technology Lab <a href="https://liftlab.stanford.edu/" target="_blank" rel="noopener"><strong>(Liftlab)</strong></a>!</p>
+          <h3 class="talk-name">Stanford x Cambridge Hack the Law</h3>
+          <p class="talk-line">Won the research pitch competition, funded for a placement at Stanford.</p>
+          <p class="talk-full" id="talk-full-11" hidden>Won the <a href="https://hackthelaw-cambridge.com/research/" target="_blank" rel="noopener"><strong>Hack the Law Research Pitch Competition</strong></a> with <em>Disagreement-Aware Legal AI: A System and Human Study on Surfacing Doctrinal Contestation</em>. Funded for research placement at Stanford&rsquo;s Legal Innovation through Frontier Technology Lab <a href="https://liftlab.stanford.edu/" target="_blank" rel="noopener"><strong>(Liftlab)</strong></a>!</p>
+          <div class="talk-actions">
+            <button type="button" class="more-btn" aria-expanded="false" aria-controls="talk-full-11">Details <span aria-hidden="true">+</span></button>
+            <a class="more-btn talk-post" href="https://hackthelaw-cambridge.com/research/" target="_blank" rel="noopener">Read more here <span aria-hidden="true">&#8599;</span></a>
+          </div>
         </div>
       </article>
 
@@ -3137,8 +3206,11 @@ a.contact-value:hover {
           <div class="talk-date">May 2026</div>
           <h3 class="talk-name">Centre for Human-Inspired AI, Cambridge</h3>
           <p class="talk-line">Presented my MPhil dissertation, Bias by Whose Definition?</p>
-          <p class="talk-full" id="talk-full-3" hidden><a href="assets/papers/Afifah_Dissertation.pdf" target="_blank" rel="noopener">Bias by Whose Definition? The Construct Validity of Dictionary-Based and LLM-as-Judge Bias Evaluation in Conversational AI</a></p>
-          <button type="button" class="more-btn" aria-expanded="false" aria-controls="talk-full-3">Details <span aria-hidden="true">+</span></button>
+          <p class="talk-full" id="talk-full-3" hidden>Presented my MPhil dissertation, <em>Bias by Whose Definition? The Construct Validity of Dictionary-Based and LLM-as-Judge Bias Evaluation in Conversational AI</em>.</p>
+          <div class="talk-actions">
+            <button type="button" class="more-btn" aria-expanded="false" aria-controls="talk-full-3">Details <span aria-hidden="true">+</span></button>
+            <a class="more-btn talk-post" href="assets/papers/Afifah_Dissertation.pdf" target="_blank" rel="noopener">Read more here <span aria-hidden="true">&#8599;</span></a>
+          </div>
         </div>
       </article>
 
@@ -3239,8 +3311,11 @@ a.contact-value:hover {
           <div class="talk-date">Sep 2025</div>
           <h3 class="talk-name">Karl-Adam Bonniers Foundation</h3>
           <p class="talk-line">Gave a speech at the closing forum of the Nordic Scholars Leadership Initiative.</p>
-          <p class="talk-full" id="talk-full-8" hidden>Gave speech at closing forum hosted by Karl-Adam Bonniers Foundation as part of the Nordic Scholars Leadership Initiative. <a href="https://www.linkedin.com/posts/mpenhoet_nsli-launch-8-nordic-scholars-10-days-activity-7374190758473621504-9clA?utm_source=share&utm_medium=member_desktop&rcm=ACoAADN3XUMBmqD_KZOPBrwVQs0NwLp78PXlxN4" target="_blank" rel="noopener">See post &rarr;</a></p>
-          <button type="button" class="more-btn" aria-expanded="false" aria-controls="talk-full-8">Details <span aria-hidden="true">+</span></button>
+          <p class="talk-full" id="talk-full-8" hidden>Gave speech at closing forum hosted by Karl-Adam Bonniers Foundation as part of the Nordic Scholars Leadership Initiative.</p>
+          <div class="talk-actions">
+            <button type="button" class="more-btn" aria-expanded="false" aria-controls="talk-full-8">Details <span aria-hidden="true">+</span></button>
+            <a class="more-btn talk-post" href="https://www.linkedin.com/posts/mpenhoet_nsli-launch-8-nordic-scholars-10-days-activity-7374190758473621504-9clA?utm_source=share&utm_medium=member_desktop&rcm=ACoAADN3XUMBmqD_KZOPBrwVQs0NwLp78PXlxN4" target="_blank" rel="noopener">See post <span aria-hidden="true">&#8599;</span></a>
+          </div>
         </div>
       </article>
 
@@ -3273,8 +3348,11 @@ a.contact-value:hover {
           <div class="talk-date">Nov 2024</div>
           <h3 class="talk-name">Paul G. Allen School of Computer Science &amp; Engineering</h3>
           <p class="talk-line">Roundtable with Washington State legislators and industry representatives.</p>
-          <p class="talk-full" id="talk-full-9" hidden>Roundtable discussion with Washington State legislators and industry representatives on the impact of the Allen School. Spoke on community, opportunity, and the importance of diverse voices in shaping technology. <a href="https://www.linkedin.com/posts/afifah-k_this-past-week-i-had-the-privilege-of-participating-activity-7264398669313892353-3pl4?utm_source=share&utm_medium=member_desktop&rcm=ACoAADN3XUMBmqD_KZOPBrwVQs0NwLp78PXlxN4" target="_blank" rel="noopener">See post &rarr;</a></p>
-          <button type="button" class="more-btn" aria-expanded="false" aria-controls="talk-full-9">Details <span aria-hidden="true">+</span></button>
+          <p class="talk-full" id="talk-full-9" hidden>Roundtable discussion with Washington State legislators and industry representatives on the impact of the Allen School. Spoke on community, opportunity, and the importance of diverse voices in shaping technology.</p>
+          <div class="talk-actions">
+            <button type="button" class="more-btn" aria-expanded="false" aria-controls="talk-full-9">Details <span aria-hidden="true">+</span></button>
+            <a class="more-btn talk-post" href="https://www.linkedin.com/posts/afifah-k_this-past-week-i-had-the-privilege-of-participating-activity-7264398669313892353-3pl4?utm_source=share&utm_medium=member_desktop&rcm=ACoAADN3XUMBmqD_KZOPBrwVQs0NwLp78PXlxN4" target="_blank" rel="noopener">See post <span aria-hidden="true">&#8599;</span></a>
+          </div>
         </div>
       </article>
 
@@ -3289,8 +3367,11 @@ a.contact-value:hover {
           <div class="talk-date">Sep 2024</div>
           <h3 class="talk-name">Tapia Conference 2024</h3>
           <p class="talk-line">The only undergraduate team to host a workshop at Tapia 2024.</p>
-          <p class="talk-full" id="talk-full-10" hidden>The only undergraduate team to host a workshop at CMD-IT/ACM Richard Tapia 2024, on broadening participation in computing through community-engaged hackathons. <a href="https://www.linkedin.com/posts/afifah-k_hackathons-computingeducation-activity-7255309047548006401-onxU?utm_source=share&utm_medium=member_desktop&rcm=ACoAADN3XUMBmqD_KZOPBrwVQs0NwLp78PXlxN4" target="_blank" rel="noopener">See post &rarr;</a></p>
-          <button type="button" class="more-btn" aria-expanded="false" aria-controls="talk-full-10">Details <span aria-hidden="true">+</span></button>
+          <p class="talk-full" id="talk-full-10" hidden>The only undergraduate team to host a workshop at CMD-IT/ACM Richard Tapia 2024, on broadening participation in computing through community-engaged hackathons.</p>
+          <div class="talk-actions">
+            <button type="button" class="more-btn" aria-expanded="false" aria-controls="talk-full-10">Details <span aria-hidden="true">+</span></button>
+            <a class="more-btn talk-post" href="https://www.linkedin.com/posts/afifah-k_hackathons-computingeducation-activity-7255309047548006401-onxU?utm_source=share&utm_medium=member_desktop&rcm=ACoAADN3XUMBmqD_KZOPBrwVQs0NwLp78PXlxN4" target="_blank" rel="noopener">See post <span aria-hidden="true">&#8599;</span></a>
+          </div>
         </div>
       </article>
 
@@ -3584,7 +3665,7 @@ a.contact-value:hover {
   <div class="container">
     <div class="contact-foot">
       <div>© <span id="year">2026</span> Afifah Kashif</div>
-      <div>Last updated Nov 2026</div>
+      <div>Last updated Oct 2026</div>
     </div>
   </div>
 </section>
@@ -3940,6 +4021,15 @@ if (lightbox) {
     });
   });
 
+  // "See photo" pill: opens the hidden photo that sits right after it
+  document.querySelectorAll('button.see-photo-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const row = btn.nextElementSibling;
+      const img = row && row.querySelector('img');
+      if (img) img.click();
+    });
+  });
+
   // Navigation
   lbPrev.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -4150,7 +4240,7 @@ if (lightbox) {
   dlg.querySelector('.td-close').addEventListener('click', () => dlg.close());
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 
-  talks.querySelectorAll('.more-btn').forEach(btn => {
+  talks.querySelectorAll('button.more-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const full = document.getElementById(btn.getAttribute('aria-controls'));
       if (!full) return;
@@ -4177,6 +4267,7 @@ if (lightbox) {
             idx = (i + imgs.length) % imgs.length;
             photo.src = imgs[idx].getAttribute('src');
             photo.alt = imgs[idx].alt;
+            photo.style.objectPosition = imgs[idx].style.objectPosition;   // keep a per-photo crop, if set
             if (count) count.textContent = (idx + 1) + ' / ' + imgs.length;
           };
           if (imgs.length > 1) {
@@ -4204,7 +4295,9 @@ if (lightbox) {
           show(0);
           dlgContent.appendChild(wrap);
         }
-        [part('.talk-date'), title, part('.talk-badge'), text].forEach(el => { if (el) dlgContent.appendChild(el); });
+        const post = part('.talk-post');
+        if (post) post.className = 'talk-post';
+        [part('.talk-date'), title, part('.talk-badge'), text, post].forEach(el => { if (el) dlgContent.appendChild(el); });
         dlg.showModal();
         return;
       }
