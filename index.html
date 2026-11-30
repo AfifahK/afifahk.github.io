@@ -416,8 +416,11 @@ nav .container {
 /* --- HERO LAYOUT ------------------------------------------------------------
    Two columns: left = eyebrow, name, bio. Right (360px) = photo, Currently,
    icons + location. Below 860px everything stacks in one column. */
-.hero { padding: 8.5rem 0 4.5rem; }
-.hero .container { max-width: 1020px; }
+/* flex: 1 makes the hero fill the window (body is a flex column), so its
+   content is centred vertically between the nav and the bottom of the window
+   instead of sitting at the top with a gap underneath. */
+.hero { padding: 8.5rem 0 4.5rem; flex: 1 0 auto; }
+.hero .container { max-width: 1020px; width: 100%; }
 .hero .hero-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 290px;
@@ -510,8 +513,13 @@ nav .container {
 }
 
 
-/* Footer sits at the bottom of the window on short pages (front page, etc.) */
-body { min-height: 100vh; display: flex; flex-direction: column; }
+/* Footer always starts just below the window, so it only shows once you scroll,
+   even on short pages. --footer-h is set by the script (0 without JS, which
+   puts the footer at the bottom of the window instead). */
+body { min-height: calc(100vh + var(--footer-h, 0px)); display: flex; flex-direction: column; }
+@supports (min-height: 100dvh) {
+  body { min-height: calc(100dvh + var(--footer-h, 0px)); }
+}
 body > section.contact { margin-top: auto; }
 
 
@@ -576,10 +584,23 @@ section.page-first { padding-top: 7rem; }
 /* ==========================================================================
    6. NEWS
    ========================================================================== */
+/* The news page is exactly one window tall: the heading stays put and the list
+   takes whatever height is left, scrolling inside itself. */
+#news {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 30rem;
+  padding-bottom: 3.5rem;
+  display: flex;
+  flex-direction: column;
+}
+#news .container { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; }
+#news .section-head { flex: none; }
 .news-list {
   list-style: none;
   max-width: 100%;
-  max-height: 28rem;
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
   scroll-behavior: smooth;
   padding-right: 1rem;
@@ -695,7 +716,7 @@ section.page-first { padding-top: 7rem; }
   white-space: nowrap;
 }
 /* Tighter top so the whole Projects view fits on one screen */
-#publications.page-first { padding-top: 5.4rem; }
+#publications.page-first { padding-top: 6.4rem; }
 #publications .research-head { margin-bottom: 1.1rem; justify-content: flex-end; }
 #publications .view-toggle {
   display: inline-flex;
@@ -1410,7 +1431,7 @@ section.page-first { padding-top: 7rem; }
 }
 /* Spacing is tight so the whole page fits one screen at 1280x800 */
 #teaching { padding-bottom: 0; }
-#teaching.page-first { padding-top: 5.4rem; }
+#teaching.page-first { padding-top: 6.4rem; }
 #talks { padding-top: 1.3rem; padding-bottom: 0.4rem; }
 /* "Details" is a small pill button (talk cards open a pop-up, rows open in place) */
 #talks .more-btn {
@@ -3575,6 +3596,19 @@ a.contact-value:hover {
 
 // --- Footer year ------------------------------------------------------------
 document.getElementById('year').textContent = new Date().getFullYear();
+
+// --- Footer below the fold ----------------------------------------------------
+// Tell the CSS how tall the footer is, so short pages are padded out to one
+// full window and the footer only appears on scroll.
+(function () {
+  const footer = document.getElementById('contact');
+  if (!footer) return;
+  const setFooterHeight = () =>
+    document.documentElement.style.setProperty('--footer-h', footer.offsetHeight + 'px');
+  setFooterHeight();
+  if ('ResizeObserver' in window) new ResizeObserver(setFooterHeight).observe(footer);
+  else window.addEventListener('resize', setFooterHeight);
+})();
 
 
 // --- Mobile nav toggle ------------------------------------------------------
