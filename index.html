@@ -777,7 +777,10 @@ section.page-first { padding-top: 7rem; }
   text-decoration: none;
   transition: background 0.2s;
 }
-#publications .pub:first-child { border-top: 1px solid var(--rule); }
+/* Filtered-out rows: the id rule above would otherwise beat the hidden attribute */
+#publications .pub[hidden] { display: none; }
+#publications .research-list { border-top: 1px solid var(--rule); }
+#publications .pub-empty { margin: 0; padding: 1.4rem 0.6rem; font-size: 0.9rem; color: var(--ink-muted); }
 #publications .pub-year {
   font-family: var(--serif);
   font-style: italic;
@@ -1000,7 +1003,6 @@ section.page-first { padding-top: 7rem; }
 .chip-group { margin-bottom: 1.8rem; }
 .chip-group .chip-bar { margin-bottom: 0.8rem; }
 .chip-group .chip-bar:last-child { margin-bottom: 0; }
-.pub[hidden] { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .chip { transition: none; }
 }
@@ -1423,6 +1425,10 @@ section.page-first { padding-top: 7rem; }
 /* Small labels above each row ("TEACHING", "TALKS"), in the card-date style */
 #teaching .section-head,
 #talks .section-head { margin: 0 0 0.6rem; }
+/* "TALKS" label and its filter chips share one line, to save height */
+#talks .talk-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+#talk-bar { margin: 0; gap: 0.35rem; }
+#talk-bar .chip { font-size: 0.64rem; padding: 0.24rem 0.6rem; }
 #teaching .section-title,
 #talks .section-title {
   font-family: var(--mono);
@@ -2045,23 +2051,32 @@ section.page-first { padding-top: 7rem; }
   text-transform: uppercase;
 }
 
-/* Small pill under an experience entry: "See photo" (lightbox) or "See more" (link) */
+/* Small yellow pill at the top right of an experience entry:
+   "See photo" (opens the lightbox) or "See more" (a link) */
 .see-photo-btn {
   display: inline-block;
-  margin-top: 0.7rem;
-  padding: 0.22rem 0.65rem;
-  border: 1px solid var(--rule);
+  padding: 0.28rem 0.75rem;
+  border: 1px solid #f0dcae;
   border-radius: 999px;
-  background: var(--cream);
+  background: #f0dcae;
   font-family: var(--mono);
   font-size: 0.68rem;
   letter-spacing: 0.02em;
-  color: var(--ink-soft);
+  color: #5c3d0a;
   text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
 }
-.see-photo-btn:hover { background: var(--forest); border-color: var(--forest); color: #fff; }
+.see-photo-btn:hover { background: #e6cb8c; border-color: #e6cb8c; }
 .see-photo-btn:focus-visible { outline: 2px solid var(--forest); outline-offset: 2px; }
+/* On the timeline its top lines up with the top of the role label, pushed to the right edge */
+#experience .exp-card > .exp-role { grid-row: 1; }   /* role and name are pinned, so the pill can share a row */
+#experience .exp-card > .exp-org { grid-row: 2; }
+#experience .exp-card > .see-photo-btn { grid-row: 1 / span 2; justify-self: end; align-self: start; margin-top: 0.2rem; }
+@media (max-width: 720px) {
+  #experience .exp-card > .see-photo-btn { margin-top: 0.7rem; }
+}
 
 /* --- Lightbox --- */
 .lightbox {
@@ -2681,7 +2696,7 @@ a.contact-value:hover {
       <div class="exp-card" data-roles="research policy">
         <div class="exp-role">Visiting Researcher</div>
         <h3 class="exp-org">Stanford University<span class="sub"><a href="https://liftlab.stanford.edu/">Legal Innovation through Frontier Technology Lab</a> &middot; Stanford Law School</span></h3>
-        <div class="exp-date">Sep 2026 - Present</div>
+        <div class="exp-date">Sep 2026 - Oct 2026</div>
         <p class="exp-desc"><span data-v="all">Building <strong>ContestationBench</strong>, a benchmark that separates genuinely contested litigation questions from settled ones, measuring whether models collapse doctrinal disagreement into a single answer. Expert annotation with practicing litigators, with <a href="https://law.stanford.edu/directory/julian-nyarko/">Prof. Julian Nyarko</a> and <a href="https://law.stanford.edu/directory/megan-ma/">Dr. Megan Ma</a>.</span>
           <span data-v="policy" hidden>Building <strong>ContestationBench</strong>, a benchmark that tests whether AI legal tools flatten genuine doctrinal disagreement into one confident answer, a risk for how litigators and courts come to rely on them. Expert annotation with practicing litigators, with <a href="https://law.stanford.edu/directory/julian-nyarko/">Prof. Julian Nyarko</a> and <a href="https://law.stanford.edu/directory/megan-ma/">Dr. Megan Ma</a>.</span>
           <span data-t="eli5" hidden>Lawyers sometimes truly disagree, but AI tends to pick one answer and sound sure about it. I&rsquo;m building a test for whether AI can tell &ldquo;lawyers disagree&rdquo; from &ldquo;everyone agrees,&rdquo; with real litigators helping.</span>
@@ -2702,8 +2717,8 @@ a.contact-value:hover {
         <div class="exp-role">Researcher</div>
         <h3 class="exp-org">PluralisticAI Lab <span class="sub"><a href="https://www.zzyw.org/">Dr. Zhenzhen Qi</a> (University of Connecticut) · <a href="https://evijit.io/">Dr. Avijit Ghosh</a> (Hugging Face)</span></h3>
         <div class="exp-date">Mar 2026 - Present</div>
-        <p class="exp-desc"><span data-v="all">Co-designing a controlled human-subjects study evaluating whether an open-source, multi-persona LLM interface can reduce political polarization. Combining cognitive science, political studies, AI alignment, game design and HCI.</span>
-          <span data-v="product" hidden>Co-designing an open-source, multi-persona LLM interface and the controlled human-subjects study testing whether it reduces political polarization. Spans game design, HCI, cognitive science and AI alignment.</span>
+        <p class="exp-desc"><span data-v="all">Founding member of a new lab that combines cognitive science, political studies, AI alignment, game design and HCI. Co-designing a controlled human-subjects study evaluating whether an open-source, multi-persona LLM interface can reduce political polarization.</span>
+          <span data-v="product" hidden>Founding member of a new lab that combines game design, HCI, cognitive science and AI alignment. Co-designing an open-source, multi-persona LLM interface and the controlled human-subjects study testing whether it reduces political polarization.</span>
           <span data-t="eli5" hidden>Online, people end up angry at each other. I&rsquo;m helping test a chatbot that speaks in many different voices, to see if it helps people disagree less.</span>
           <span data-t="tldr" hidden>Human-subjects study: open-source multi-persona LLM interface vs. political polarization.</span></p>
         <a href="https://pluralistic-ai-lab.github.io/" target="_blank" rel="noopener" class="see-photo-btn">See more <span aria-hidden="true">&#8599;</span></a>
@@ -3126,8 +3141,17 @@ a.contact-value:hover {
 <!-- ============================================================ -->
 <section id="talks">
   <div class="container">
-    <div class="section-head">
+    <div class="section-head talk-head">
       <h2 class="section-title">Talks</h2>
+      <!-- Filter chips. Each talk card carries a data-kind (one or more, space-separated): talk panel paper pitch organizing -->
+      <div class="chip-bar" id="talk-bar" role="group" aria-label="Filter talks by type">
+        <button type="button" class="chip" data-value="all" aria-pressed="true">All</button>
+        <button type="button" class="chip" data-value="talk" aria-pressed="false">Talks &amp; Lectures</button>
+        <button type="button" class="chip" data-value="panel" aria-pressed="false">Panels</button>
+        <button type="button" class="chip" data-value="paper" aria-pressed="false">Papers</button>
+        <button type="button" class="chip" data-value="pitch" aria-pressed="false">Pitches</button>
+        <button type="button" class="chip" data-value="organizing" aria-pressed="false">Organizing</button>
+      </div>
     </div>
 
     <!-- Every talk, newest first, in one row that scrolls sideways (swipe,
@@ -3139,7 +3163,7 @@ a.contact-value:hover {
     <button type="button" class="talk-nav talk-nav-next" aria-label="More talks">&#8250;</button>
     <div class="talk-grid" tabindex="0" role="region" aria-label="Talks, newest first">
 
-      <article class="talk-card talk-lead">
+      <article data-kind="panel" class="talk-card talk-lead">
         <div class="talk-photo">
           <div class="photo-row">
             <img src="assets/events/chia-conf3.JPG" alt="CHIA Annual Conference 2026" loading="lazy">
@@ -3157,7 +3181,7 @@ a.contact-value:hover {
         </div>
       </article>
 
-      <article class="talk-card">
+      <article data-kind="pitch" class="talk-card">
         <div class="talk-photo">
           <div class="photo-row">
             <img style="object-position: 50% 58%;" src="assets/events/hack-the-law.jpeg" alt="Afifah at Stanford's Main Quad" loading="lazy">
@@ -3177,7 +3201,7 @@ a.contact-value:hover {
         </div>
       </article>
 
-      <article class="talk-card">
+      <article data-kind="organizing" class="talk-card">
         <div class="talk-photo">
           <div class="photo-row">
             <img src="assets/events/buildathon-3.jpeg" alt="Shared Futures Buildathon London 2026" loading="lazy">
@@ -3195,7 +3219,7 @@ a.contact-value:hover {
         </div>
       </article>
 
-      <article class="talk-card">
+      <article data-kind="talk" class="talk-card">
         <div class="talk-photo">
           <div class="photo-row">
             <img src="assets/events/dissertation-talk.JPG" alt="Dissertation talk at Centre for Human-Inspired AI" loading="lazy">
@@ -3214,7 +3238,7 @@ a.contact-value:hover {
         </div>
       </article>
 
-      <article class="talk-card talk-text">
+      <article data-kind="pitch" class="talk-card talk-text">
         <div class="talk-body">
           <div class="talk-text-top"><span class="talk-badge">Startup Pitch</span><span class="talk-pill">Semifinalist</span></div>
           <div class="talk-date">May 2026</div>
@@ -3223,7 +3247,7 @@ a.contact-value:hover {
         </div>
       </article>
 
-      <article class="talk-card">
+      <article data-kind="talk" class="talk-card">
         <div class="talk-photo">
           <div class="photo-row">
             <img src="assets/events/ecc-chia-event.jpeg" alt="CHIA Early Career Community Event" loading="lazy">
@@ -3239,7 +3263,7 @@ a.contact-value:hover {
         </div>
       </article>
 
-      <article class="talk-card">
+      <article data-kind="paper" class="talk-card">
         <div class="talk-photo">
           <div class="photo-row">
             <img src="assets/events/hri-2.jpg" alt="HRI 2026" loading="lazy">
@@ -3258,7 +3282,7 @@ a.contact-value:hover {
         </div>
       </article>
 
-      <article class="talk-card talk-text">
+      <article data-kind="talk" class="talk-card talk-text">
         <div class="talk-body">
           <div class="talk-text-top"><span class="talk-badge">Guest Speaker</span></div>
           <div class="talk-date">Mar 2026</div>
@@ -3267,7 +3291,7 @@ a.contact-value:hover {
         </div>
       </article>
 
-      <article class="talk-card">
+      <article data-kind="talk" class="talk-card">
         <div class="talk-photo">
           <div class="photo-row">
             <img src="assets/events/clareity-pic1.JPG" alt="Clareity talk at Clare College" loading="lazy">
@@ -3284,7 +3308,7 @@ a.contact-value:hover {
         </div>
       </article>
 
-      <article class="talk-card">
+      <article data-kind="talk" class="talk-card">
         <div class="talk-photo">
           <div class="photo-row">
             <img src="assets/events/neuroinclusive-lecture.jpeg" alt="An Ethical AI Lens for Neuroinclusive Design guest lecture" loading="lazy">
@@ -3300,7 +3324,7 @@ a.contact-value:hover {
         </div>
       </article>
 
-      <article class="talk-card">
+      <article data-kind="talk" class="talk-card">
         <div class="talk-photo">
           <div class="photo-row">
             <img src="assets/events/nordic.jpeg" alt="Nordic Scholars Leadership Institute" loading="lazy">
@@ -3319,7 +3343,7 @@ a.contact-value:hover {
         </div>
       </article>
 
-      <article class="talk-card talk-text">
+      <article data-kind="paper" class="talk-card talk-text">
         <div class="talk-body">
           <div class="talk-text-top"><span class="talk-badge">Workshop Paper</span></div>
           <div class="talk-date">May 2025</div>
@@ -3328,7 +3352,7 @@ a.contact-value:hover {
         </div>
       </article>
 
-      <article class="talk-card talk-text">
+      <article data-kind="paper" class="talk-card talk-text">
         <div class="talk-body">
           <div class="talk-text-top"><span class="talk-badge">Workshop Paper</span></div>
           <div class="talk-date">Mar 2025</div>
@@ -3337,10 +3361,10 @@ a.contact-value:hover {
         </div>
       </article>
 
-      <article class="talk-card">
+      <article data-kind="panel" class="talk-card">
         <div class="talk-photo">
           <div class="photo-row">
-            <img src="assets/events/allen-roundtable.jpeg" alt="Allen School roundtable with legislators" loading="lazy">
+            <img src="assets/events/allen-roundtable.jpeg" alt="Allen School Roundtable with legislators" loading="lazy">
           </div>
           <span class="talk-badge">Roundtable</span>
         </div>
@@ -3356,7 +3380,7 @@ a.contact-value:hover {
         </div>
       </article>
 
-      <article class="talk-card">
+      <article data-kind="organizing paper" class="talk-card">
         <div class="talk-photo">
           <div class="photo-row">
             <img src="assets/events/hackathon.jpeg" alt="Tapia Conference hackathon workshop" loading="lazy">
@@ -3597,7 +3621,7 @@ a.contact-value:hover {
       <div class="personal-block">
         <h3 class="personal-block-head">
           <span class="block-eyebrow">Map</span>
-          Hikes from around Washington!
+          Hikes from my home state, Washington
         </h3>
         <div id="hikes-map" class="hikes-map"></div>
         <p class="map-caption">Click a pin for details. Map data &copy; OpenStreetMap.</p>
@@ -3665,7 +3689,7 @@ a.contact-value:hover {
   <div class="container">
     <div class="contact-foot">
       <div>© <span id="year">2026</span> Afifah Kashif</div>
-      <div>Last updated Oct 2026</div>
+      <div>Last updated Nov 2026</div>
     </div>
   </div>
 </section>
@@ -4113,11 +4137,20 @@ if (lightbox) {
     const row = chip.closest('[data-row]');
     sel[row.dataset.row] = chip.dataset.value;
     row.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(c === chip)));
+    let shown = 0;
     pubs.forEach(p => {
       const tags = p.dataset.areas.split(' ');
       p.hidden = Object.values(sel).some(v => v !== 'all' && !tags.includes(v));
+      if (!p.hidden) shown++;
     });
+    empty.hidden = shown > 0;
   });
+  // Shown when a combination of filters matches nothing
+  const empty = document.createElement('p');
+  empty.className = 'pub-empty';
+  empty.textContent = 'No papers match these filters yet.';
+  empty.hidden = true;
+  if (pubs.length) pubs[0].parentElement.appendChild(empty);
 })();
 
 
@@ -4349,6 +4382,18 @@ if (lightbox) {
     window.addEventListener('resize', sync);
     document.addEventListener('pagechange', sync);
     sync();
+
+    // Filter chips: show one kind of talk, and start the row from the left again
+    const bar = document.getElementById('talk-bar');
+    if (bar) bar.addEventListener('click', e => {
+      const chip = e.target.closest('.chip');
+      if (!chip) return;
+      const kind = chip.dataset.value;
+      bar.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(c === chip)));
+      grid.querySelectorAll('.talk-card').forEach(card => { card.hidden = kind !== 'all' && !card.dataset.kind.split(' ').includes(kind); });
+      grid.scrollTo({ left: 0, behavior: 'auto' });
+      sync();
+    });
   }
 })();
 
