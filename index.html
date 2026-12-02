@@ -39,14 +39,14 @@
    ========================================================================== */
 :root {
   /* Backgrounds */
-  --cream:        #f4eedd;   /* main page background */
-  --cream-deep:   #e8dfc4;   /* alternating section background */
-  --cream-card:   #fbf6e7;   /* cards, hover states */
+  --cream:        #dde2d4;   /* main page background */
+  --cream-deep:   #cdd4c1;   /* alternating section background */
+  --cream-card:   #eaeee3;   /* cards, hover states */
 
   /* Text / ink */
   --ink:          #1c2a1f;   /* primary text, deep forest near-black */
   --ink-soft:     #3a4a3a;   /* secondary text */
-  --ink-muted:    #6e7864;   /* tertiary / dates / muted */
+  --ink-muted:    #515b49;   /* tertiary / dates / muted */
 
   /* Accents */
   --forest:       #2d5238;   /* primary accent, deep forest green */
@@ -56,7 +56,7 @@
   --moss:         #6b8049;   /* mid-green tint */
 
   /* Lines */
-  --rule:         #cdc4a8;   /* horizontal rules, dividers */
+  --rule:         #b7c0a9;   /* horizontal rules, dividers */
 
   /* Type */
   --serif:  'Fraunces', Georgia, serif;
@@ -119,7 +119,7 @@ section:not(.contact) .container { max-width: 960px; }
 nav {
   position: fixed;
   top: 0; left: 0; right: 0;
-  background: rgba(45, 82, 56, 0.92);
+  background: rgba(31, 74, 46, 0.92);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--forest-deep);
@@ -155,7 +155,7 @@ nav .container {
   text-transform: lowercase;
 }
 .nav-links a {
-  color: rgba(244, 238, 221, 0.85);
+  color: rgba(221, 226, 212, 0.85);
   text-decoration: none;
   transition: color 0.2s;
   position: relative;
@@ -201,7 +201,7 @@ nav .container {
     display: none;
     position: absolute;
     top: 100%; left: 0; right: 0;
-    background: var(--forest);
+    background: #1f4a2e;
     flex-direction: column;
     padding: 1.5rem 2.5rem;
     gap: 1rem;
@@ -696,10 +696,10 @@ section.page-first { padding-top: 7rem; }
 
 /* Everything below is scoped to the research page (#publications + #projects) */
 #publications {
-  --pill-gold-bg: #f0dcae;
+  --pill-gold-bg: #e0b45c;
   --pill-gold-ink: #5c3d0a;
-  --pill-green-bg: #dce6d2;
-  --pill-green-ink: var(--forest-deep);
+  --pill-green-bg: var(--forest);
+  --pill-green-ink: var(--cream);
 }
 #publications .container,
 #projects .container { max-width: 1180px; }
@@ -1046,10 +1046,10 @@ section.page-first { padding-top: 7rem; }
    ========================================================================== */
 #education {
   --edu-hand: 'Caveat', 'Bradley Hand', cursive;
-  --edu-gold-bg:  #f0dcae;   /* soft gold, badge + tag fill */
+  --edu-gold-bg:  #e0b45c;   /* soft gold, badge + tag fill */
   --edu-gold-ink: #5c3d0a;   /* dark brown on soft gold: 7.3:1 */
-  --edu-green-bg: #dce6d2;   /* soft green badge fill */
-  --edu-green-ink: var(--forest-deep);   /* on soft green: 9.7:1 */
+  --edu-green-bg: var(--forest);   /* soft green badge fill */
+  --edu-green-ink: var(--cream);   /* sage on forest: 6.7:1 */
   --edu-pale-gold: #fbf1d6;  /* side quest tag fill */
 }
 #education .container { max-width: 1180px; }
@@ -1473,7 +1473,7 @@ section.page-first { padding-top: 7rem; }
    TALKS & TEACHING PAGE (scoped to #teaching and #talks)
    ========================================================================== */
 #teaching, #talks {
-  --tt-gold-bg: #f0dcae;
+  --tt-gold-bg: #e0b45c;
   --tt-gold-ink: #5c3d0a;
 }
 #teaching .container,
@@ -1569,7 +1569,7 @@ section.page-first { padding-top: 7rem; }
 @media (max-width: 540px) { #talk-dialog .td-photo { height: 14rem; } }
 #talk-dialog .talk-date { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.06em; color: var(--ink-muted); }
 #talk-dialog .talk-name { font-family: var(--serif); font-size: 1.5rem; font-weight: 400; line-height: 1.2; margin: 0.4rem 2.5rem 0.7rem 0; }
-#talk-dialog .talk-badge { display: inline-block; padding: 0.22rem 0.6rem; border-radius: 999px; background: #f0dcae; color: #5c3d0a; font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.03em; }
+#talk-dialog .talk-badge { display: inline-block; padding: 0.22rem 0.6rem; border-radius: 999px; background: #e0b45c; color: #5c3d0a; font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.03em; }
 #talk-dialog .talk-full { margin: 1rem 0 0; font-size: 0.98rem; line-height: 1.65; color: var(--ink-soft); }
 #talk-dialog .talk-full a { color: var(--forest); }
 #talk-dialog .talk-post {
@@ -1754,7 +1754,7 @@ section.page-first { padding-top: 7rem; }
 #talks .talk-lead .more-btn { display: none; }
 #talks .talk-lead .talk-full[hidden] { display: block; margin-bottom: 0; }
 /* --- Talks without photos: text-only cards in the same grid ---------------- */
-#talks .talk-text { cursor: default; background: #fbf1d6; border-style: dashed; border-color: var(--gold-soft, var(--rule)); }
+#talks .talk-text { cursor: default; background: var(--cream-card); border-style: dashed; border-color: var(--ink-muted); }
 #talks .talk-text:hover { border-color: var(--gold); box-shadow: none; }
 #talks .talk-text .talk-body { flex: 1; padding: 1rem 1.1rem; }
 #talks .talk-text-top { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-bottom: 0.7rem; }
@@ -2112,9 +2112,9 @@ section.page-first { padding-top: 7rem; }
 .see-photo-btn {
   display: inline-block;
   padding: 0.28rem 0.75rem;
-  border: 1px solid #f0dcae;
+  border: 1px solid #e0b45c;
   border-radius: 999px;
-  background: #f0dcae;
+  background: #e0b45c;
   font-family: var(--mono);
   font-size: 0.68rem;
   letter-spacing: 0.02em;
@@ -2124,7 +2124,7 @@ section.page-first { padding-top: 7rem; }
   cursor: pointer;
   transition: background 0.2s, border-color 0.2s;
 }
-.see-photo-btn:hover { background: #e6cb8c; border-color: #e6cb8c; }
+.see-photo-btn:hover { background: #d2a447; border-color: #d2a447; }
 .see-photo-btn:focus-visible { outline: 2px solid var(--forest); outline-offset: 2px; }
 /* On the timeline its top lines up with the top of the role label, pushed to the right edge */
 #experience .exp-card > .exp-role { grid-row: 1; }   /* role and name are pinned, so the pill can share a row */
@@ -2182,9 +2182,9 @@ section.page-first { padding-top: 7rem; }
   width: 52px;
   height: 52px;
   background: #1c2a1f;
-  border: 2px solid #f4eedd;
+  border: 2px solid #dde2d4;
   border-radius: 50%;
-  color: #f4eedd;
+  color: #dde2d4;
   font-size: 1.9rem;
   font-weight: 300;
   cursor: pointer;
@@ -2198,7 +2198,7 @@ section.page-first { padding-top: 7rem; }
   padding: 0;
 }
 .lightbox-close:hover {
-  background: #f4eedd;
+  background: #dde2d4;
   color: #1c2a1f;
   transform: scale(1.08);
 }
@@ -2210,9 +2210,9 @@ section.page-first { padding-top: 7rem; }
   width: 52px;
   height: 52px;
   background: #1c2a1f;
-  border: 2px solid #f4eedd;
+  border: 2px solid #dde2d4;
   border-radius: 50%;
-  color: #f4eedd;
+  color: #dde2d4;
   font-size: 2.2rem;
   font-weight: 300;
   cursor: pointer;
@@ -2228,7 +2228,7 @@ section.page-first { padding-top: 7rem; }
 .lightbox-prev { left: 2rem; }
 .lightbox-next { right: 2rem; }
 .lightbox-arrow:hover {
-  background: #f4eedd;
+  background: #dde2d4;
   color: #1c2a1f;
   transform: translateY(-50%) scale(1.08);
 }
@@ -2275,7 +2275,7 @@ body.lightbox-open nav { display: none; }
   font-size: 1.2rem;
   line-height: 1.6;
   max-width: 60rem;
-  color: rgba(244, 238, 221, 0.75);
+  color: rgba(221, 226, 212, 0.75);
   margin-bottom: 2.5rem;
   font-weight: 300;
 }
@@ -2295,7 +2295,7 @@ body.lightbox-open nav { display: none; }
   .contact-grid { grid-template-columns: 1fr; }
 }
 .contact-item {
-  border-top: 1px solid rgba(244, 238, 221, 0.2);
+  border-top: 1px solid rgba(221, 226, 212, 0.2);
   padding-top: 1rem;
 }
 .contact-label {
@@ -2315,7 +2315,7 @@ body.lightbox-open nav { display: none; }
 }
 a.contact-value {
   text-decoration: underline;
-  text-decoration-color: rgba(244, 238, 221, 0.35);
+  text-decoration-color: rgba(221, 226, 212, 0.35);
   text-underline-offset: 0.25em;
   transition: color 0.2s, text-decoration-color 0.2s;
 }
@@ -2335,7 +2335,7 @@ a.contact-value:hover {
   flex-wrap: wrap;
   gap: 1rem;
   font-size: 0.78rem;
-  color: rgba(244, 238, 221, 0.5);
+  color: rgba(221, 226, 212, 0.5);
   letter-spacing: 0.05em;
 }
 
