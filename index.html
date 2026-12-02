@@ -1414,6 +1414,28 @@ section.page-first { padding-top: 7rem; }
   cursor: pointer;
 }
 #project-dialog .pd-close:hover { background: var(--forest); border-color: var(--forest); color: #fff; }
+#project-dialog .pd-video { position: relative; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; margin-bottom: 1.1rem; background: #000; }
+#project-dialog .pd-video .pd-photo { height: 100%; max-height: none; margin: 0; border-radius: 0; }
+#project-dialog .pd-video button { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+#project-dialog .pd-video button:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
+#project-dialog .pd-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+#project-dialog .pd-play {
+  position: absolute; left: 50%; top: 50%;
+  width: 3.4rem; height: 3.4rem;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: rgba(28, 42, 31, 0.78);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+#project-dialog .pd-play::after {
+  content: '';
+  position: absolute; left: 54%; top: 50%;
+  transform: translate(-50%, -50%);
+  border-style: solid;
+  border-width: 0.55rem 0 0.55rem 0.9rem;
+  border-color: transparent transparent transparent #fff;
+}
+#project-dialog .pd-video button:hover .pd-play { background: var(--forest); }
 #project-dialog .pd-photo { display: block; width: 100%; max-height: 19rem; object-fit: cover; border-radius: 10px; margin-bottom: 1.1rem; }
 #project-dialog .project-tag { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--forest); margin: 0 2.5rem 0.6rem 0; }
 #project-dialog .project-title { font-family: var(--serif); font-size: 1.6rem; font-weight: 400; line-height: 1.2; margin: 0 0 0.5rem; }
@@ -4233,6 +4255,26 @@ if (lightbox) {
   dlg.querySelector('.pd-close').addEventListener('click', () => dlg.close());
   // Click on the dimmed area outside the box closes it
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+  // Closing the box stops any video playing inside it
+  dlg.addEventListener('close', () => dlgContent.querySelectorAll('iframe').forEach(f => f.remove()));
+
+  // YouTube player for a video id. YouTube refuses to play (Error 153) when the
+  // embedding page sends no referrer, so the policy is set explicitly. A page
+  // opened straight from disk (file://) has no referrer at all: returns null
+  // there and the caller opens the video on YouTube instead.
+  const makePlayer = (id, label) => {
+    if (!/^https?:$/.test(location.protocol)) return null;
+    const frame = document.createElement('iframe');
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    frame.title = label || 'Video';
+    frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    frame.allowFullscreen = true;
+    frame.src = 'https://www.youtube.com/embed/' + encodeURIComponent(id) +
+      '?autoplay=1&rel=0&origin=' + encodeURIComponent(location.origin);
+    return frame;
+  };
+  const openOnYouTube = id => window.open('https://www.youtube.com/watch?v=' + encodeURIComponent(id), '_blank', 'noopener');
+
   projects.querySelectorAll('.project-more').forEach(btn => {
     btn.addEventListener('click', () => {
       const card = btn.closest('.project');
@@ -4247,7 +4289,31 @@ if (lightbox) {
         photo.src = first.getAttribute('src');
         photo.alt = first.alt;
         photo.style.objectPosition = first.style.objectPosition || '';
-        dlgContent.appendChild(photo);
+        const video = card.querySelector('.project-video');
+        if (video) {
+          // Video card: the still plays the video inside the box
+          const wrap = document.createElement('div');
+          wrap.className = 'pd-video';
+          const play = document.createElement('button');
+          play.type = 'button';
+          play.setAttribute('aria-label', video.getAttribute('aria-label') || 'Play video');
+          const icon = document.createElement('span');
+          icon.className = 'pd-play';
+          icon.setAttribute('aria-hidden', 'true');
+          play.append(photo, icon);
+          play.addEventListener('click', () => {
+            const frame = makePlayer(video.dataset.video, play.getAttribute('aria-label'));
+            if (!frame) { openOnYouTube(video.dataset.video); return; }
+            play.replaceWith(frame);
+          });
+          wrap.appendChild(play);
+          dlgContent.appendChild(wrap);
+          // Stop the card's own player so two don't run at once
+          const cardClose = card.querySelector('.project-video-close');
+          if (cardClose) cardClose.click();
+        } else {
+          dlgContent.appendChild(photo);
+        }
       }
       const title = part('.project-title');
       if (title) title.id = 'project-dialog-title';
@@ -4276,11 +4342,8 @@ if (lightbox) {
   // Demo video: the thumbnail is swapped for the YouTube player on click
   projects.querySelectorAll('.project-video').forEach(btn => {
     btn.addEventListener('click', () => {
-      const frame = document.createElement('iframe');
-      frame.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(btn.dataset.video) + '?autoplay=1&rel=0';
-      frame.title = btn.getAttribute('aria-label') || 'Video';
-      frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-      frame.allowFullscreen = true;
+      const frame = makePlayer(btn.dataset.video, btn.getAttribute('aria-label'));
+      if (!frame) { openOnYouTube(btn.dataset.video); return; }
       const card = btn.closest('.project');
       const close = document.createElement('button');
       close.type = 'button';
