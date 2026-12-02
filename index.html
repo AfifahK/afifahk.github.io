@@ -1050,7 +1050,6 @@ section.page-first { padding-top: 7rem; }
   --edu-gold-ink: #5c3d0a;   /* dark brown on soft gold: 7.3:1 */
   --edu-green-bg: var(--forest);   /* soft green badge fill */
   --edu-green-ink: var(--cream);   /* sage on forest: 6.7:1 */
-  --edu-pale-gold: #fbf1d6;  /* side quest tag fill */
 }
 #education .container { max-width: 1180px; }
 /* --- One row per school: photo block (55%) + text block (45%) --- */
@@ -1178,12 +1177,11 @@ section.page-first { padding-top: 7rem; }
 #education .side-quest {
   margin-top: 1rem;
   padding: 0.55rem 0.8rem 0.65rem;
-  border: 1.5px dashed var(--gold);
   border-radius: 8px;
-  background: var(--edu-pale-gold);
+  background: var(--edu-gold-bg);
   font-size: 0.84rem;
   line-height: 1.45;
-  color: var(--ink-soft);
+  color: var(--edu-gold-ink);
   transform: rotate(-1deg);
 }
 #education .side-quest {
@@ -1472,10 +1470,6 @@ section.page-first { padding-top: 7rem; }
 /* ==========================================================================
    TALKS & TEACHING PAGE (scoped to #teaching and #talks)
    ========================================================================== */
-#teaching, #talks {
-  --tt-gold-bg: #e0b45c;
-  --tt-gold-ink: #5c3d0a;
-}
 #teaching .container,
 #talks .container { max-width: 1180px; }
 /* Small labels above each row ("TEACHING", "TALKS"), in the card-date style */
@@ -1703,7 +1697,7 @@ section.page-first { padding-top: 7rem; }
   white-space: nowrap;
   pointer-events: none;
 }
-#talks .talk-badge { left: 0.6rem; background: var(--tt-gold-bg); color: var(--tt-gold-ink); }
+#talks .talk-badge { left: 0.6rem; background: var(--gold); color: #2e1d02; }  /* site gold; dark brown ink 5.3:1 */
 #talks .talk-count { right: 0.6rem; background: rgba(28, 42, 31, 0.78); color: #fff; }
 #talks .talk-photo .talk-pill { position: absolute; top: 0.6rem; right: 0.6rem; pointer-events: none; }
 #talks .talk-body {
