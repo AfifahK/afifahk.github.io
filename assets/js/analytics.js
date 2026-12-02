@@ -8,7 +8,7 @@
 //   (and localStorage.removeItem('analytics_test') to turn it back off).
 // ==========================================================================
 (function () {
-  var POSTHOG_KEY = 'phc_REPLACE_ME';
+  var POSTHOG_KEY = 'phc_CAVfDwCvKZwTEs4VAPtnYJMXmBUYA48fj533fQ5BacVd';
   var POSTHOG_HOST = 'https://us.i.posthog.com';
 
   function isLocal() {
