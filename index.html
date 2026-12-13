@@ -847,6 +847,19 @@ section.page-first { padding-top: 7rem; }
 #publications .pub-venue { font-family: var(--serif); font-style: italic; font-size: 0.9rem; color: var(--ink-soft); }
 #publications .pub-venue::after { content: " ·"; font-style: normal; }
 #publications .pub-authors .me { color: var(--forest-deep); font-weight: 500; }
+/* Service view: same row shape as a paper, without the status column */
+#publications .service-panel[hidden] { display: none; }
+#publications .service-list { border-top: 1px solid var(--rule); }
+#publications .svc {
+  display: grid;
+  grid-template-columns: 4.2rem minmax(0, 1fr) auto;
+  column-gap: 1.4rem;
+  align-items: start;
+  padding: 1.15rem 0.6rem;
+  border-bottom: 1px solid var(--rule);
+}
+#publications .svc .pub-venue::after { content: none; }
+#publications .svc-side { justify-self: end; margin-top: 0.2rem; }
 #publications .pub-note { font-size: 0.78rem; }
 #publications .pub-note::before { content: "· "; }
 #publications .pub-status {
@@ -882,6 +895,13 @@ section.page-first { padding-top: 7rem; }
   #publications .pub-status { grid-area: status; margin-top: 0; }
   #publications .pub-side { grid-area: status; margin-top: 0; }
   #publications .pub-body { grid-area: body; }
+  #publications .svc {
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "year side" "body body";
+    row-gap: 0.4rem;
+    padding: 1rem 0;
+  }
+  #publications .svc-side { grid-area: side; margin-top: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   #publications .view-btn, #publications .pub { transition: none; }
@@ -2874,9 +2894,10 @@ a.contact-value:hover {
       <!-- Heading is for screen readers only; the switch is what shows -->
       <h2 class="section-title sr-only-title">Research</h2>
       <!-- Papers / Projects switch. The counts are filled in by the script. -->
-      <div class="view-toggle" role="group" aria-label="Show papers or projects">
+      <div class="view-toggle" role="group" aria-label="Show papers, projects or service">
         <button type="button" class="view-btn" data-view="papers" aria-pressed="true">Papers <span class="view-count" data-count="papers"></span></button>
         <button type="button" class="view-btn" data-view="projects" aria-pressed="false">Projects <span class="view-count" data-count="projects"></span></button>
+        <button type="button" class="view-btn" data-view="service" aria-pressed="false">Service <span class="view-count" data-count="service"></span></button>
       </div>
     </div>
     <div class="papers-panel">
@@ -3021,6 +3042,40 @@ a.contact-value:hover {
       </a>
 
     </div>
+    </div>
+    <!-- Service view (reviewing etc.). One row per role, newest first:
+         <div class="svc"> year | title + venue </div> -->
+    <div class="service-panel" id="service" hidden>
+      <div class="service-list">
+        <div class="svc">
+          <div class="pub-year">2026</div>
+          <div class="pub-body">
+            <h3 class="pub-title">Reviewer</h3>
+            <p class="pub-meta"><span class="pub-venue">UserSim: Grounded User Simulation Workshop @ NeurIPS 2026</span></p>
+          </div>
+        </div>
+        <!-- Also listed under Talks -->
+        <div class="svc">
+          <div class="pub-year">2024</div>
+          <div class="pub-body">
+            <h3 class="pub-title">Workshop Host</h3>
+            <p class="pub-meta"><span class="pub-venue">CMD-IT/ACM Richard Tapia Conference 2024</span></p>
+            <p class="pub-meta">The only undergraduate team to host a workshop at Tapia 2024, on broadening participation in computing through community-engaged hackathons. <a href="https://www.linkedin.com/posts/afifah-k_hackathons-computingeducation-activity-7255309047548006401-onxU?utm_source=share&utm_medium=member_desktop&rcm=ACoAADN3XUMBmqD_KZOPBrwVQs0NwLp78PXlxN4" target="_blank" rel="noopener">See post <span aria-hidden="true">&#8599;</span></a></p>
+          </div>
+          <!-- Opens the photo in the lightbox -->
+          <span class="svc-side">
+            <button type="button" class="see-photo-btn">See photos <span aria-hidden="true">+</span></button>
+            <span class="photo-row" hidden>
+              <img src="assets/events/hackathon.jpeg" alt="Tapia Conference hackathon workshop" loading="lazy">
+              <img src="assets/events/tapia-podium.jpeg" alt="Presenting the workshop at Tapia 2024" loading="lazy">
+              <img src="assets/events/tapia-roundtable.jpeg" alt="Roundtable discussion during the workshop" loading="lazy">
+              <img src="assets/events/tapia-poster.jpeg" alt="With the team and our poster at Tapia 2024" loading="lazy">
+              <img src="assets/events/tapia-group.jpeg" alt="With fellow attendees at Tapia 2024" loading="lazy">
+              <img src="assets/events/tapia-session.jpeg" alt="In a session at Tapia 2024" loading="lazy">
+            </span>
+          </span>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -3460,6 +3515,11 @@ a.contact-value:hover {
         <div class="talk-photo">
           <div class="photo-row">
             <img src="assets/events/hackathon.jpeg" alt="Tapia Conference hackathon workshop" loading="lazy">
+            <img src="assets/events/tapia-podium.jpeg" alt="Presenting the workshop at Tapia 2024" loading="lazy">
+            <img src="assets/events/tapia-roundtable.jpeg" alt="Roundtable discussion during the workshop" loading="lazy">
+            <img src="assets/events/tapia-poster.jpeg" alt="With the team and our poster at Tapia 2024" loading="lazy">
+            <img src="assets/events/tapia-group.jpeg" alt="With fellow attendees at Tapia 2024" loading="lazy">
+            <img src="assets/events/tapia-session.jpeg" alt="In a session at Tapia 2024" loading="lazy">
           </div>
           <span class="talk-badge">Workshop Host</span>
         </div>
@@ -3910,8 +3970,8 @@ function showPage(page) {
   return true;
 }
 
-// Research page: show either the papers or the projects, never both.
-// view is 'papers' or 'projects'.
+// Research page: show the papers, the projects or the service list, one at a time.
+// view is 'papers', 'projects' or 'service'.
 function setResearchView(view) {
   const pubs = document.getElementById('publications');
   const projects = document.getElementById('projects');
@@ -3920,20 +3980,26 @@ function setResearchView(view) {
   pubs.classList.toggle('show-projects', showProjects);
   projects.classList.toggle('view-off', !showProjects);
   const panel = pubs.querySelector('.papers-panel');
-  if (panel) panel.hidden = showProjects;
+  if (panel) panel.hidden = view !== 'papers';
+  const service = pubs.querySelector('.service-panel');
+  if (service) service.hidden = view !== 'service';
   pubs.querySelectorAll('.view-btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
 }
 
 function route(hash) {
   let { page, target } = resolveHash(hash);
   // #publications opens the research page on Papers, #projects (or anything
-  // inside it) on Projects. Plain #research keeps whichever was showing.
+  // inside it) on Projects, #service on Service. Plain #research keeps
+  // whichever was showing.
   if (page === 'research') {
     const projects = document.getElementById('projects');
     const id = (hash || '').replace(/^#/, '');
     if (target && projects && projects.contains(target)) {
       setResearchView('projects');
       if (target === projects) target = null;   // top of the page, not below the heading
+    } else if (id === 'service') {
+      setResearchView('service');
+      target = null;
     } else if (id === 'publications' || target) {
       setResearchView('papers');
     }
@@ -4276,6 +4342,7 @@ if (lightbox) {
   const counts = {
     papers: pubs.querySelectorAll('.research-list .pub').length,
     projects: projects.querySelectorAll('.project').length,
+    service: pubs.querySelectorAll('.service-list .svc').length,
   };
   pubs.querySelectorAll('.view-count').forEach(el => { el.textContent = counts[el.dataset.count]; });
 
@@ -4284,7 +4351,7 @@ if (lightbox) {
       const view = btn.dataset.view;
       setResearchView(view);
       // Keep the address in step so the view can be linked to and reloaded
-      const hash = view === 'projects' ? '#projects' : '#publications';
+      const hash = view === 'projects' ? '#projects' : view === 'service' ? '#service' : '#publications';
       if (hash !== location.hash) history.replaceState(null, '', location.pathname + location.search + hash);
     });
   });
