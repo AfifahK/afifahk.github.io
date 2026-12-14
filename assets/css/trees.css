@@ -270,16 +270,28 @@ img { max-width: 100%; }
 .l-soc .soc:hover { color: var(--forest-deep); }
 .l-contact .loc { font-family: var(--fd); font-size: 15px; }
 .l-photo { flex-shrink: 0; height: clamp(84px, 11.5vw, 148px); width: auto; aspect-ratio: 3 / 4; object-fit: cover; object-position: 55% 40%; border-radius: 4px; order: -1; }
-/* Hint sits above the tall trees, right of the photo */
-.l-hint { position: absolute; left: calc(100% - 482px); bottom: 168px; display: flex; align-items: flex-start; gap: 6px; color: var(--forest); }
+/* Hint sits above the research tree; its arrow lands on the top of the
+   second tree from the right (teaching & talks) */
+.l-hint { position: absolute; right: 134px; bottom: 245px; display: flex; align-items: flex-start; gap: 6px; color: var(--forest); }
 .l-hint span { font-family: var(--fd); font-style: italic; font-weight: 300; font-size: 17px; line-height: 1; letter-spacing: .01em; white-space: nowrap; }
 .l-hint svg { margin-top: 8px; }
-/* Tree row: 640px * .72 zoom = 461px wide; ::before is the ground line */
-.l-trees { position: absolute; right: 0; bottom: 0; width: 640px; padding: 0 22px; box-sizing: border-box; display: flex; justify-content: space-between; align-items: flex-end; zoom: .72; }
-.l-trees::before { content: ""; position: absolute; left: 0; right: 0; bottom: 50px; border-top: 1px solid var(--rule); }
-.l-trees .tree { position: relative; color: #3B6A47; }
+/* Tree row: 640px * .72 zoom = 461px wide.
+   Labels are taken out of the flow (absolute, centred under each tree) so the
+   gaps between the trees themselves come out equal. */
+.l-trees { position: absolute; right: 0; bottom: 0; width: 640px; padding: 0 8px 31px; box-sizing: border-box; display: flex; justify-content: space-between; align-items: flex-end; zoom: .72; }
+.l-trees .tree { position: relative; padding: 4px 0; color: #3B6A47; }
 .l-trees .tree:nth-child(even) { color: #2F5639; }
-.l-trees .tree-lbl { font-family: var(--fd); font-size: 16px; letter-spacing: .2px; color: var(--mute); }
+/* Each drawing has a different amount of blank space at its sides; these
+   margins cancel it so the visible gaps between trees are equal. */
+.l-trees .tree:nth-child(1) { margin: 0 -2px; }
+.l-trees .tree:nth-child(2) { margin: 0 -6px 0 -7px; }
+.l-trees .tree:nth-child(3) { margin: 0 -1px 0 0; }
+.l-trees .tree:nth-child(4) { margin: 0 -10px 0 -11px; }
+.l-trees .tree:nth-child(5) { margin: 0 -11px 0 -15px; }
+.l-trees .tree:nth-child(6) { margin: 0 0 0 -27px; }
+.l-trees .tree:nth-child(5) .tree-lbl { left: calc(50% + 2px); }
+.l-trees .tree:nth-child(6) .tree-lbl { left: calc(50% + 13px); }
+.l-trees .tree-lbl { position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%); font-family: var(--fd); font-size: 16px; line-height: 1.2; letter-spacing: .2px; color: var(--mute); }
 .tree { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 4px; color: var(--ink); text-decoration: none; transition: transform .25s ease; }
 .tree:hover { transform: translateY(-6px); }
 .tree:hover svg, .tree:hover .tree-lbl { color: #4F6B3A; }
@@ -297,8 +309,7 @@ img { max-width: 100%; }
   .l-hint { position: static; margin-top: 26px; }
   .l-hint span { display: inline-block; }
   .l-hint svg { display: none; }
-  .l-trees { position: static; width: 100%; margin-top: 8px; gap: 10px; overflow-x: auto; padding: 0 0 6px; zoom: .62; }
-  .l-trees::before { display: none; }
+  .l-trees { position: static; width: 100%; margin-top: 8px; gap: 10px; overflow-x: auto; padding: 0 0 36px; zoom: .62; }
 }
 
 /* Location sits in the footer on section pages */
