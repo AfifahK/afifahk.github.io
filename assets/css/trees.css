@@ -122,6 +122,7 @@ img { max-width: 100%; }
 .seg button[aria-selected="true"] { background: var(--forest); color: #fff; }
 .seg .cnt { font-size: 10px; border-radius: 999px; padding: 1px 6px; background: #DDE2D4; }
 .seg button[aria-selected="true"] .cnt { background: rgba(255,255,255,.18); }
+@media (max-width: 480px) { .seg button { padding: 6px 10px; } .seg .cnt { display: none; } }
 .filters { margin-top: 22px; display: flex; flex-direction: column; gap: 10px; }
 .frow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .frow .lbl { margin-right: 6px; }
