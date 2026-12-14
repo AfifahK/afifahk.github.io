@@ -302,15 +302,21 @@ img { max-width: 100%; }
   .landing { min-height: 0; }
   .l-top { margin-top: 28px; }
   .l-main { min-height: 0; display: block; }
-  .l-tag { font-size: clamp(11px, 3.5vw, 21px); }
+  /* Tagline: one research area per line on phones, no dots */
+  .l-tag { font-size: 19px; line-height: 1.3; margin-top: 10px; }
+  .l-tag span { display: block; }
+  .l-tag .l-dot { display: none; }
   /* Name fills the width left beside the photo (63px + 14px gap) on phones */
   .l-name { font-size: max(8.4vw, min(54px, calc((90vw - 77px) / 5.4))); }
   .l-left { max-width: 640px; min-height: 0; display: block; }
   .l-top { gap: 14px; }
   .l-photo { height: 84px; }
-  .l-hint { position: static; margin-top: 26px; }
+  /* Hint with its arrow, pointing down at the trees */
+  .l-hint { position: static; margin-top: 26px; display: flex; align-items: flex-start; gap: 6px; }
   .l-hint span { display: inline-block; }
-  .l-trees { position: static; width: 100%; margin-top: 8px; gap: 10px; overflow-x: auto; padding: 0 0 36px; zoom: .62; }
+  .l-hint svg { display: block; margin-top: 10px; }
+  .l-trees { position: static; width: 100%; margin-top: 0; gap: 0; overflow: visible; padding: 0 0 36px; zoom: .56; }
+  .l-trees .tree-lbl { font-size: 20px; }
 }
 
 /* Location sits in the footer on section pages */
