@@ -147,6 +147,40 @@ document.querySelectorAll('dialog').forEach((d) => {
   d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
 });
 
+// --- Dialog photo carousel: one centered photo, click it or the arrows to step through ---
+document.querySelectorAll('.dlg-photos').forEach((box) => {
+  const slides = [...box.children];
+  if (slides.length < 2) { return; }
+  box.classList.add('car');
+  let i = 0;
+  const count = document.createElement('span');
+  count.className = 'car-count';
+  const go = (n) => {
+    i = (n + slides.length) % slides.length;
+    slides.forEach((s, j) => s.classList.toggle('on', j === i));
+    count.textContent = (i + 1) + ' / ' + slides.length;
+  };
+  const btn = (cls, label, text, step) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'car-btn ' + cls; b.textContent = text;
+    b.setAttribute('aria-label', label);
+    b.addEventListener('click', () => go(i + step));
+    box.appendChild(b);
+  };
+  btn('car-prev', 'Previous photo', '‹', -1);
+  btn('car-next', 'Next photo', '›', 1);
+  box.appendChild(count);
+  slides.forEach((s) => s.addEventListener('click', () => go(i + 1)));
+  const d = box.closest('dialog');
+  if (d) {
+    d.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { go(i + 1); } else if (e.key === 'ArrowLeft') { go(i - 1); }
+    });
+    d.addEventListener('close', () => go(0));
+  }
+  go(0);
+});
+
 // --- Gallery lightbox (personal) ------------------------------------------------------
 (function () {
   const lb = document.getElementById('lightbox');
