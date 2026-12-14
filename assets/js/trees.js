@@ -1,0 +1,129 @@
+// ==========================================================================
+// Afifah Kashif, site behaviour (tree design, Dec 2026)
+// Everything here works off data-* attributes in the HTML, so each page only
+// uses the parts it has.
+// ==========================================================================
+
+// --- Footer year ------------------------------------------------------------
+document.querySelectorAll('[data-year]').forEach((el) => { el.textContent = new Date().getFullYear(); });
+
+// --- Phone menu ---------------------------------------------------------------
+document.querySelectorAll('[data-menu]').forEach((btn) => {
+  const nav = document.querySelector('.site-nav');
+  btn.addEventListener('click', () => {
+    const open = nav.classList.toggle('open');
+    btn.setAttribute('aria-expanded', String(open));
+  });
+});
+
+// --- Show / hide toggles: <button data-toggle="id" data-on="Hide" data-off="Show">
+document.querySelectorAll('[data-toggle]').forEach((btn) => {
+  const target = document.getElementById(btn.dataset.toggle);
+  if (!target) return;
+  btn.setAttribute('aria-controls', target.id);
+  btn.setAttribute('aria-expanded', 'false');
+  btn.addEventListener('click', () => {
+    target.hidden = !target.hidden;
+    btn.setAttribute('aria-expanded', String(!target.hidden));
+    if (btn.dataset.on) btn.textContent = target.hidden ? btn.dataset.off : btn.dataset.on;
+  });
+});
+
+// --- Filter chips ---------------------------------------------------------------
+// <button class="chip" data-filter="group" data-value="x"> inside a [data-scope].
+// Items in the same scope carry data-f-group="all x y". An item shows when every
+// group's chosen value is in its list. Experience cards also swap their
+// description to the one written for the chosen lens (data-lens), if there is one.
+document.querySelectorAll('[data-scope]').forEach((scope) => {
+  const chips = scope.querySelectorAll('[data-filter]');
+  if (!chips.length) return;
+  const chosen = {};
+  chips.forEach((c) => { if (c.getAttribute('aria-pressed') === 'true') chosen[c.dataset.filter] = c.dataset.value; });
+  const apply = () => {
+    let shown = 0;
+    scope.querySelectorAll('[class]').forEach((item) => {
+      const groups = Object.keys(chosen).filter((g) => item.hasAttribute('data-f-' + g));
+      if (!groups.length) return;
+      const ok = groups.every((g) => item.getAttribute('data-f-' + g).split(' ').includes(chosen[g]));
+      item.hidden = !ok;
+      if (ok) shown++;
+      if (chosen.lens) {
+        const texts = item.querySelectorAll('[data-lens]');
+        if (texts.length) {
+          const has = [...texts].some((t) => t.dataset.lens === chosen.lens);
+          texts.forEach((t) => { t.hidden = t.dataset.lens !== (has ? chosen.lens : 'all'); });
+        }
+      }
+    });
+    const empty = scope.querySelector('.empty');
+    if (empty) empty.hidden = shown > 0;
+    const track = scope.querySelector('[data-track]');
+    if (track) { track.scrollLeft = 0; track.dispatchEvent(new Event('scroll')); }
+  };
+  chips.forEach((c) => c.addEventListener('click', () => {
+    chosen[c.dataset.filter] = c.dataset.value;
+    chips.forEach((o) => { if (o.dataset.filter === c.dataset.filter) o.setAttribute('aria-pressed', String(o === c)); });
+    apply();
+  }));
+  apply();
+});
+
+// --- Tabs (research: papers / projects / service) -------------------------------
+document.querySelectorAll('[data-tabs]').forEach((box) => {
+  const tabs = box.querySelectorAll('[data-tab]');
+  const show = (name) => {
+    tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.tab === name)));
+    box.querySelectorAll('[data-panel]').forEach((p) => { p.hidden = p.dataset.panel !== name; });
+  };
+  tabs.forEach((t) => t.addEventListener('click', () => { show(t.dataset.tab); history.replaceState(null, '', '#' + t.dataset.tab); }));
+  const fromHash = location.hash.replace('#', '');
+  if ([...tabs].some((t) => t.dataset.tab === fromHash)) show(fromHash);
+});
+
+// --- Sideways scroller with arrows (talks) ------------------------------------------
+document.querySelectorAll('.scroller').forEach((sc) => {
+  const track = sc.querySelector('[data-track]');
+  const prev = sc.querySelector('[data-scroll="-1"]');
+  const next = sc.querySelector('[data-scroll="1"]');
+  const update = () => {
+    if (prev) prev.hidden = track.scrollLeft < 8;
+    if (next) next.hidden = track.scrollLeft + track.clientWidth > track.scrollWidth - 8;
+  };
+  sc.querySelectorAll('[data-scroll]').forEach((b) => b.addEventListener('click', () => {
+    track.scrollBy({ left: Number(b.dataset.scroll) * 358, behavior: 'smooth' });
+  }));
+  track.addEventListener('scroll', update);
+  window.addEventListener('resize', update);
+  update();
+});
+
+// --- Dialogs: <button data-dialog="id"> opens <dialog id="id"> ---------------------
+document.querySelectorAll('[data-dialog]').forEach((b) => {
+  const d = document.getElementById(b.dataset.dialog);
+  if (d) b.addEventListener('click', () => d.showModal());
+});
+document.querySelectorAll('dialog').forEach((d) => {
+  d.querySelectorAll('[data-close]').forEach((x) => x.addEventListener('click', () => d.close()));
+  // A click on the dimmed area outside the box closes it
+  d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+});
+
+// --- Gallery lightbox (personal) ------------------------------------------------------
+(function () {
+  const lb = document.getElementById('lightbox');
+  if (!lb || !window.GALLERY) return;
+  const img = lb.querySelector('[data-lb-img]');
+  const cap = lb.querySelector('[data-lb-cap]');
+  let i = 0;
+  const show = (n) => {
+    i = (n + GALLERY.length) % GALLERY.length;
+    img.src = GALLERY[i].src;
+    cap.textContent = GALLERY[i].cap;
+  };
+  document.querySelectorAll('[data-gal]').forEach((b) => b.addEventListener('click', () => { show(Number(b.dataset.gal)); lb.showModal(); }));
+  lb.querySelectorAll('[data-lb]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); show(i + Number(b.dataset.lb)); }));
+  lb.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') show(i - 1);
+    if (e.key === 'ArrowRight') show(i + 1);
+  });
+})();
