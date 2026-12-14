@@ -302,13 +302,14 @@ img { max-width: 100%; }
   .landing { min-height: 0; }
   .l-top { margin-top: 28px; }
   .l-main { min-height: 0; display: block; }
-  .l-tag { white-space: normal; }
+  .l-tag { font-size: clamp(11px, 3.5vw, 21px); }
+  /* Name fills the width left beside the photo (63px + 14px gap) on phones */
+  .l-name { font-size: max(8.4vw, min(54px, calc((90vw - 77px) / 5.4))); }
   .l-left { max-width: 640px; min-height: 0; display: block; }
   .l-top { gap: 14px; }
   .l-photo { height: 84px; }
   .l-hint { position: static; margin-top: 26px; }
   .l-hint span { display: inline-block; }
-  .l-hint svg { display: none; }
   .l-trees { position: static; width: 100%; margin-top: 8px; gap: 10px; overflow-x: auto; padding: 0 0 36px; zoom: .62; }
 }
 
