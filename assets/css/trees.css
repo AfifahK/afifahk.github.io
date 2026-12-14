@@ -21,6 +21,10 @@
 }
 * { box-sizing: border-box; }
 [id] { scroll-margin-top: 24px; }
+.to-top { position: fixed; right: 22px; bottom: 22px; z-index: 40; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--forest); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 14px rgba(28,42,31,.22); opacity: 0; visibility: hidden; transform: translateY(8px); transition: opacity .2s, transform .2s, visibility .2s; }
+.to-top.on { opacity: 1; visibility: visible; transform: none; }
+.to-top:hover { background: var(--forest-deep); }
+@media (max-width: 1280px) { .to-top { right: 16px; bottom: 96px; } }
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--fb); -webkit-font-smoothing: antialiased; }
 a { color: var(--ink); text-decoration-color: #8FA67A; text-underline-offset: 3px; }
 a:hover { color: var(--forest); }
@@ -197,6 +201,15 @@ img { max-width: 100%; }
 .dlg-text { margin: 0 0 14px; font-size: 16px; line-height: 1.6; color: var(--soft); }
 .dlg-photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
 .dlg-links { display: flex; gap: 18px; font-size: 14px; }
+.dlg-proj .dlg-meta { letter-spacing: .12em; text-transform: uppercase; color: var(--forest); }
+.dlg-hook { margin: 0 0 16px; font-family: var(--fd); font-style: italic; font-size: 19px; line-height: 1.4; color: var(--forest); }
+.dlg-body p { margin: 0 0 14px; font-size: 16px; line-height: 1.65; color: var(--soft); }
+.dlg-body .proj-stack { margin-bottom: 18px; font-size: 12px; }
+.dlg-proj .dlg-links { flex-wrap: wrap; padding-top: 14px; border-top: 1px dotted var(--rule); }
+.dlg-proj .dlg-links:empty { display: none; }
+.dlg-video { margin: 0 0 18px; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: #1C2A1F; }
+.dlg-video iframe { display: block; width: 100%; height: 100%; border: 0; }
+.dlg-proj .proj-link { font-size: 15px; }
 
 /* ---------- Personal ---------- */
 .p-intro { margin: 0 0 26px; font-family: var(--fd); font-style: italic; font-weight: 300; font-size: 21px; line-height: 1.5; color: var(--soft); }

@@ -97,6 +97,40 @@ document.querySelectorAll('.scroller').forEach((sc) => {
   update();
 });
 
+// --- Project details popup (research): <button data-proj="id"> shows that card in a dialog ---
+(function () {
+  const btns = document.querySelectorAll('[data-proj]');
+  if (!btns.length) return;
+  const d = document.createElement('dialog');
+  d.className = 'dlg dlg-proj';
+  d.innerHTML = '<button type="button" class="dlg-x" data-close aria-label="Close">×</button><div class="dlg-meta"></div><h3 class="dlg-title"></h3><p class="dlg-hook"></p><div class="dlg-video" hidden></div><div class="dlg-body"></div><div class="dlg-links"></div>';
+  document.body.appendChild(d);
+  btns.forEach((b) => b.addEventListener('click', () => {
+    const card = b.closest('.proj');
+    const full = document.getElementById(b.dataset.proj);
+    if (!card || !full) return;
+    const text = (sel) => (card.querySelector(sel) || {}).textContent || '';
+    d.setAttribute('aria-label', text('.proj-title'));
+    d.querySelector('.dlg-meta').textContent = text('.proj-tag');
+    d.querySelector('.dlg-title').textContent = text('.proj-title');
+    d.querySelector('.dlg-hook').textContent = text('.proj-hook');
+    d.querySelector('.dlg-body').innerHTML = full.innerHTML;
+    // A card with a video thumbnail gets the player inside the popup
+    const vid = d.querySelector('.dlg-video');
+    const media = card.querySelector('.proj-media.video');
+    const yt = media && (media.href.match(/[?&]v=([\w-]+)/) || [])[1];
+    vid.hidden = !yt;
+    vid.innerHTML = yt ? '<iframe src="https://www.youtube-nocookie.com/embed/' + yt + '" title="' + text('.proj-title') + ' demo video" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>' : '';
+    const links = d.querySelector('.dlg-links');
+    links.innerHTML = '';
+    card.querySelectorAll('.proj-links a').forEach((a) => links.appendChild(a.cloneNode(true)));
+    d.showModal();
+    d.scrollTop = 0;
+  }));
+  // Closing removes the player so the video stops
+  d.addEventListener('close', () => { d.querySelector('.dlg-video').innerHTML = ''; });
+})();
+
 // --- Dialogs: <button data-dialog="id"> opens <dialog id="id"> ---------------------
 document.querySelectorAll('[data-dialog]').forEach((b) => {
   const d = document.getElementById(b.dataset.dialog);
@@ -126,4 +160,29 @@ document.querySelectorAll('dialog').forEach((d) => {
     if (e.key === 'ArrowLeft') show(i - 1);
     if (e.key === 'ArrowRight') show(i + 1);
   });
+})();
+
+// --- Back-to-top button: appears once you have scrolled about one screen down ------
+(function () {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'to-top';
+  b.setAttribute('aria-label', 'Scroll to top');
+  b.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"></path><path d="M5 12l7-7 7 7"></path></svg>';
+  document.body.appendChild(b);
+  const update = () => {
+    // Arriving at an anchor (e.g. education.html#uw) drops you mid-page, so show it sooner
+    const el = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+    const limit = el && !el.matches('dialog') ? 120 : window.innerHeight * 0.8;
+    const show = window.scrollY > limit;
+    b.classList.toggle('on', show);
+    b.tabIndex = show ? 0 : -1;
+  };
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  b.addEventListener('click', () => window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }));
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  window.addEventListener('hashchange', update);
+  window.addEventListener('load', update);
+  update();
 })();
