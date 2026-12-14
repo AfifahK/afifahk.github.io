@@ -20,6 +20,7 @@
   --fh: 'Caveat', cursive;                     /* handwriting */
 }
 * { box-sizing: border-box; }
+[id] { scroll-margin-top: 24px; }
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--fb); -webkit-font-smoothing: antialiased; }
 a { color: var(--ink); text-decoration-color: #8FA67A; text-underline-offset: 3px; }
 a:hover { color: var(--forest); }
