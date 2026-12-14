@@ -134,7 +134,12 @@ document.querySelectorAll('.scroller').forEach((sc) => {
 // --- Dialogs: <button data-dialog="id"> opens <dialog id="id"> ---------------------
 document.querySelectorAll('[data-dialog]').forEach((b) => {
   const d = document.getElementById(b.dataset.dialog);
-  if (d) b.addEventListener('click', () => d.showModal());
+  if (!d) return;
+  b.addEventListener('click', () => d.showModal());
+  // Non-button triggers (e.g. the landing photo) also open with Enter or Space
+  if (b.tagName !== 'BUTTON') b.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); d.showModal(); }
+  });
 });
 document.querySelectorAll('dialog').forEach((d) => {
   d.querySelectorAll('[data-close]').forEach((x) => x.addEventListener('click', () => d.close()));

@@ -288,6 +288,8 @@ img { max-width: 100%; }
 .l-soc .soc { width: 34px; height: 34px; border: 0; color: var(--forest); }
 .l-soc .soc:hover { color: var(--forest-deep); }
 .l-contact .loc { font-family: var(--fd); font-size: 15px; }
+.l-photo[data-dialog] { cursor: zoom-in; transition: transform .2s; }
+.l-photo[data-dialog]:hover { transform: scale(1.03); }
 .l-photo { flex-shrink: 0; height: clamp(84px, 11.5vw, 148px); width: auto; aspect-ratio: 3 / 4; object-fit: cover; object-position: 55% 40%; border-radius: 4px; order: -1; }
 /* Hint sits above the research tree; its arrow lands on the top of the
    second tree from the right (teaching & talks) */
