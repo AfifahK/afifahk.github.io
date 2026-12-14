@@ -5,12 +5,10 @@
   const el = document.getElementById('hikes-map');
   if (!el || !window.L || !window.HIKES) return;
   const map = L.map(el, { scrollWheelZoom: false });
-  // CARTO's map tiles (built on OpenStreetMap data). Unlike OpenStreetMap's own
-  // servers they also load when the page is opened straight from a file.
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+  // OpenStreetMap's own tiles. (CARTO's free basemaps now need an API key.)
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
-    subdomains: 'abcd',
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
   }).addTo(map);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const pts = [];
