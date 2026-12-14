@@ -174,11 +174,52 @@ document.querySelectorAll('.dlg-photos').forEach((box) => {
   const d = box.closest('dialog');
   if (d) {
     d.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowRight') { go(i + 1); } else if (e.key === 'ArrowLeft') { go(i - 1); }
+      const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!step) { return; }
+      // Past the first / last photo, the arrow keys carry on to the neighbouring talk
+      const n = i + step;
+      if (d.talkStep && (n < 0 || n >= slides.length)) { d.talkStep(step); } else { go(n); }
     });
     d.addEventListener('close', () => go(0));
   }
   go(0);
+});
+
+// --- Talk popups: Previous / Next buttons and arrow keys step between talks --------
+// Order follows the cards in the scroller; talks hidden by the filter are skipped.
+document.querySelectorAll('.scroller [data-track]').forEach((track) => {
+  const dialogOf = (card) => {
+    const b = card.querySelector('[data-dialog]');
+    return b ? document.getElementById(b.dataset.dialog) : null;
+  };
+  [...track.children].forEach((card) => {
+    const d = dialogOf(card);
+    if (!d) { return; }
+    d.talkStep = (step) => {
+      const cards = [...track.children].filter((c) => !c.hidden && dialogOf(c));
+      if (cards.length < 2) { return; }
+      const next = cards[(cards.indexOf(card) + step + cards.length) % cards.length];
+      d.close();
+      next.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      dialogOf(next).showModal();
+    };
+    const nav = document.createElement('div');
+    nav.className = 'dlg-nav';
+    [[-1, '‹ Previous', 'Previous talk'], [1, 'Next ›', 'Next talk']].forEach(([step, text, label]) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'pill quiet'; b.textContent = text;
+      b.setAttribute('aria-label', label);
+      b.addEventListener('click', () => d.talkStep(step));
+      nav.appendChild(b);
+    });
+    d.appendChild(nav);
+    // Talks without a photo carousel: arrow keys go straight to the neighbouring talk
+    if (!d.querySelector('.dlg-photos.car')) {
+      d.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') { d.talkStep(1); } else if (e.key === 'ArrowLeft') { d.talkStep(-1); }
+      });
+    }
+  });
 });
 
 // --- Gallery lightbox (personal) ------------------------------------------------------
@@ -195,6 +236,41 @@ document.querySelectorAll('.dlg-photos').forEach((box) => {
   };
   document.querySelectorAll('[data-gal]').forEach((b) => b.addEventListener('click', () => { show(Number(b.dataset.gal)); lb.showModal(); }));
   lb.querySelectorAll('[data-lb]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); show(i + Number(b.dataset.lb)); }));
+  lb.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') show(i - 1);
+    if (e.key === 'ArrowRight') show(i + 1);
+  });
+})();
+
+// --- Education photos: click one to see it large; arrows step through the page's photos ---
+(function () {
+  const pics = [...document.querySelectorAll('main img[src^="assets/education/"]')];
+  if (!pics.length) return;
+  const lb = document.createElement('dialog');
+  lb.className = 'lightbox';
+  lb.setAttribute('aria-label', 'Photo');
+  lb.innerHTML = '<img src="" alt=""><div class="lb-btns"><button type="button" data-step="-1" aria-label="Previous photo">‹</button><button type="button" data-shut aria-label="Close">×</button><button type="button" data-step="1" aria-label="Next photo">›</button></div>';
+  document.body.appendChild(lb);
+  const img = lb.querySelector('img');
+  let i = 0;
+  const show = (n) => {
+    i = (n + pics.length) % pics.length;
+    img.src = pics[i].currentSrc || pics[i].src;
+    img.alt = pics[i].alt;
+  };
+  pics.forEach((p, n) => {
+    p.classList.add('zoomable');
+    p.tabIndex = 0;
+    p.setAttribute('role', 'button');
+    const open = () => { show(n); lb.showModal(); };
+    p.addEventListener('click', open);
+    p.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+    });
+  });
+  lb.querySelectorAll('[data-step]').forEach((b) => b.addEventListener('click', () => show(i + Number(b.dataset.step))));
+  lb.querySelector('[data-shut]').addEventListener('click', () => lb.close());
+  lb.addEventListener('click', (e) => { if (e.target === lb) lb.close(); });
   lb.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowLeft') show(i - 1);
     if (e.key === 'ArrowRight') show(i + 1);
