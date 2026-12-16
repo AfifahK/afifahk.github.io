@@ -59,7 +59,6 @@ img { max-width: 100%; }
 .pill.gold { background: var(--gold-bg); color: var(--gold-ink); border-color: var(--gold-bg); }
 .pill.outline { border-color: var(--forest); color: var(--forest); }
 .pill.quiet { border-color: var(--rule); background: var(--bg); color: var(--soft); }
-.text-btn { font-family: var(--fm); font-size: 12px; color: var(--forest); background: none; border: 0; padding: 10px 0 0; cursor: pointer; min-height: 36px; }
 
 /* ---------- News ---------- */
 .wrap:has(.page-news) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; min-height: 0; padding-bottom: 20px; }
@@ -74,7 +73,6 @@ img { max-width: 100%; }
 .news-text { font-family: var(--fd); font-size: 16px; line-height: 1.55; color: var(--soft); max-width: 780px; }
 .nthumbs { margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap; }
 .nthumb { flex: 0 0 120px; }
-.nbig { margin-top: 8px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 
 /* ---------- Education ---------- */
 .edu-list { display: flex; flex-direction: column; gap: 96px; padding-bottom: 20px; }

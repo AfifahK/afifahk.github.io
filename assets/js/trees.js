@@ -242,33 +242,42 @@ document.querySelectorAll('.scroller [data-track]').forEach((track) => {
   });
 })();
 
-// --- Education photos: click one to see it large; arrows step through the page's photos ---
+// --- Education and news photos: click one to see it large --------------------------
+// Arrows step through the whole page on education, and within one news item on news.
 (function () {
-  const pics = [...document.querySelectorAll('main img[src^="assets/education/"]')];
-  if (!pics.length) return;
+  const news = [...document.querySelectorAll('.nthumbs')].map((t) => [...t.querySelectorAll('img')]);
+  const groups = news.length ? news : [[...document.querySelectorAll('main img[src^="assets/education/"]')]];
+  if (!groups[0].length) return;
   const lb = document.createElement('dialog');
   lb.className = 'lightbox';
   lb.setAttribute('aria-label', 'Photo');
   lb.innerHTML = '<img src="" alt=""><div class="lb-btns"><button type="button" data-step="-1" aria-label="Previous photo">‹</button><button type="button" data-shut aria-label="Close">×</button><button type="button" data-step="1" aria-label="Next photo">›</button></div>';
   document.body.appendChild(lb);
   const img = lb.querySelector('img');
+  const steps = lb.querySelectorAll('[data-step]');
+  let pics = groups[0];
   let i = 0;
   const show = (n) => {
     i = (n + pics.length) % pics.length;
     img.src = pics[i].currentSrc || pics[i].src;
     img.alt = pics[i].alt;
   };
-  pics.forEach((p, n) => {
+  groups.forEach((group) => group.forEach((p, n) => {
     p.classList.add('zoomable');
     p.tabIndex = 0;
     p.setAttribute('role', 'button');
-    const open = () => { show(n); lb.showModal(); };
+    const open = () => {
+      pics = group;
+      steps.forEach((b) => { b.hidden = group.length < 2; });
+      show(n);
+      lb.showModal();
+    };
     p.addEventListener('click', open);
     p.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
     });
-  });
-  lb.querySelectorAll('[data-step]').forEach((b) => b.addEventListener('click', () => show(i + Number(b.dataset.step))));
+  }));
+  steps.forEach((b) => b.addEventListener('click', () => show(i + Number(b.dataset.step))));
   lb.querySelector('[data-shut]').addEventListener('click', () => lb.close());
   lb.addEventListener('click', (e) => { if (e.target === lb) lb.close(); });
   lb.addEventListener('keydown', (e) => {
